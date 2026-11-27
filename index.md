@@ -2,25 +2,24 @@
 layout: homepage
 ---
 
-Dr. Weizhi Lin is a tenure-track Assistant Professor in the [Department of Industrial and Systems Engineering](https://www.sjsu.edu/ise/) at San José State University. She received her Ph.D. in Industrial and Systems Engineering from the [University of Southern California](https://ise.usc.edu/) in 2025, under the supervision of [Prof. Qiang Huang](https://huanglab.usc.edu/). Her research focuses on domain-informed statistical and machine learning methods for high-dimensional and complex data, including surface manifold data, biosensing signals, and image data. Her work contributes to the development of enabling methodologies for digital twin systems in smart manufacturing and healthcare.
+Dr. Weizhi Lin is a tenure-track Assistant Professor in the [Department of Industrial and Systems Engineering](https://www.sjsu.edu/ise/) at San José State University. She received her Ph.D. in Industrial and Systems Engineering from the [University of Southern California](https://ise.usc.edu/) in 2025, under the supervision of [Prof. Qiang Huang](https://huanglab.usc.edu/). Her research focuses on domain-informed statistical and machine-learning methods for geometric and functional data, including 3D shapes, spatial fields, and sensing signals. She develops manifold-based statistical learning methods for individualized prediction in high-heterogeneity, small-sample settings. Her work supports process monitoring, quality control, and digital twin development, with applications in smart high-mix, low-volume (HMLV) manufacturing, personalized healthcare, robotics and embodied AI, and environmental sensing.
 
 ## Research Interests 
-<p style="margin-bottom: 2px;">
-  Intelligent digital twin systems for smart manufacturing, healthcare, and complex engineering systems.
+<p style="margin-bottom: 4px;">
+  Domain-informed small-sample learning for geometric and functional data:
 </p>
-
-<p style="margin-top: 0; margin-bottom: 0;"><em>Methodological Pillars</em></p>
-<ul style="margin-top: 0; margin-bottom: 2px;">
-  <li>Geometric data representation, modeling, and learning</li>
-  <li>Domain-informed machine learning for high-dimensional, multimodal sensor data</li>
-  <li>Data-efficient learning, dimension reduction, and latent space modeling</li>
+<ul style="margin-top: 0; margin-bottom: 12px;">
+  <li>Geometric representation and spatial modeling</li>
+  <li>Individualized inference and prediction</li>
+  <li>Statistical process monitoring and quality control</li>
 </ul>
 
 <p style="margin-top: 0; margin-bottom: 0;"><em>Application Domains</em></p>
 <ul style="margin-top: 0; margin-bottom: 20px;">
-  <li>Automated product qualification and quality control for personalized additive manufacturing</li>
-  <li>Robotics and Embodied AI</li>
-  <li>Biosensing and nondestructive testing</li>
+  <li>Personalized healthcare and biosensing</li>
+  <li>High-mix low-volume manufacturing</li>
+  <li>Robotics and embodied AI</li>
+  <li>Environmental sensing and monitoring</li>
 </ul>
 
 
