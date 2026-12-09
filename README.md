@@ -52,22 +52,36 @@ bundle exec jekyll serve
 Then open http://localhost:4000. Google Analytics only loads in production builds
 (`JEKYLL_ENV=production`).
 
-## Colour-theme experiment (temporary)
+## Colours
 
-`theme_switcher: true` in `_config.yml` shows a panel (bottom-left) that switches between the
-baseline and five candidate palettes instantly; the choice is remembered in the browser, and
-`?theme=<id>` in the URL selects one directly (`baseline`, `mediterranean`, `scientific`,
-`terracotta`, `slate-mauve`, `burgundy`).
+Palette: burgundy & mist. Every colour is a semantic token in `:root` at the top of
+`assets/css/site.css`; the raw palette (`--p-*`) records each colour's role:
 
-All colours go through semantic tokens defined in `:root` at the top of `assets/css/site.css`;
-each theme in `assets/css/themes.css` only overrides those tokens.
+| Colour | Hex | Role |
+|---|---|---|
+| Dark burgundy | `#351018` | headings, primary emphasis, footer |
+| Wine red | `#6D1E21` | main contribution: buttons, links, accents |
+| Dusty rose | `#A65D63` | human interaction; secondary accent |
+| Soft rose | `#D4A0A2` | secondary emphasis: highlights |
+| Deep slate | `#526B7C` | modeling / inference: icons, supporting text |
+| Mist blue | `#90A1B2` | geometry / sensing: rules, portrait ring |
+| Pale blue | `#C2CFD8` | supporting structure |
+| Cream | `#E1D5C5` | context / background sections |
 
-**To apply a theme permanently**
+The SVG illustrations use the same palette (`tools/make_illustrations.py`, constants at the top).
 
-1. Copy the token values from that theme's `[data-theme="…"]` block in `assets/css/themes.css`
-   into the matching lines of `:root` in `assets/css/site.css`.
-2. Remove the experiment: delete `assets/css/themes.css`, `_includes/theme-switcher.html` and
-   `_data/themes.yml`; remove the `theme_switcher` key from `_config.yml`; delete the
-   `{% if site.theme_switcher %}…{% endif %}` blocks in `_includes/head.html` and both layouts.
-3. Optionally re-colour the SVG illustrations (`tools/make_illustrations.py`, palette constants
-   at the top) and re-run the script.
+## Font experiment (temporary)
+
+`font_switcher: true` in `_config.yml` shows a panel (bottom-left) that switches between font
+options instantly; the choice is remembered in the browser, and `?font=<id>` selects one directly
+(`current`, `inter`, `source-sans`, `plex`, `atkinson`, `lexend`). Options are defined in
+`assets/css/fonts.css`; each only overrides the type tokens (`--sans`, `--font-head`,
+`--font-display`, `--head-weight`, `--body-size`) in `:root`.
+
+**To keep a font permanently**
+
+1. Copy its token values from `assets/css/fonts.css` into `:root` in `assets/css/site.css`.
+2. Change the Google Fonts link in `_includes/head.html` to load only that family.
+3. Remove the experiment: delete `assets/css/fonts.css`, `_includes/font-switcher.html` and
+   `_data/fonts.yml`; remove the `font_switcher` key from `_config.yml`; delete the
+   `{% if site.font_switcher %}…{% endif %}` blocks in `_includes/head.html` and both layouts.

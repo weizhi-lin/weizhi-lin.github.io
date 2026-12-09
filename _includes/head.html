@@ -22,22 +22,23 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 
   <!-- Site styles -->
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
-  {%- if site.theme_switcher %}
-  <!-- TEMPORARY colour-theme experiment -->
-  <link rel="stylesheet" href="{{ '/assets/css/themes.css' | relative_url }}">
+  {%- if site.font_switcher %}
+  <!-- TEMPORARY font experiment: loads every candidate family -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Lexend:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/fonts.css' | relative_url }}">
   <script>
     (function () {
-      var ok = [{% for t in site.data.themes %}"{{ t.id }}"{% unless forloop.last %},{% endunless %}{% endfor %}];
+      var ok = [{% for t in site.data.fonts %}"{{ t.id }}"{% unless forloop.last %},{% endunless %}{% endfor %}];
       var t = null;
       try {
-        t = new URLSearchParams(location.search).get('theme');
-        if (t === null) t = localStorage.getItem('site-theme');
+        t = new URLSearchParams(location.search).get('font');
+        if (t === null) t = localStorage.getItem('site-font');
       } catch (e) {}
-      if (t && t !== 'baseline' && ok.indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+      if (t && t !== 'current' && ok.indexOf(t) > -1) document.documentElement.setAttribute('data-font', t);
     })();
   </script>
   {%- endif %}

@@ -34,7 +34,8 @@ Alternatively, drop in final artwork (SVG, or PNG/JPG ≥ 1920 px wide, ~16:10) 
 
 Uses the same shape generator as the hero, so revise both together.
 
-## 3. Colour themes
+## 3. Fonts
 
-Comparing five candidate palettes (local branch `color-themes`). After a palette is chosen,
-apply it permanently and remove the temporary theme switcher (see README).
+Palette chosen: burgundy & mist (applied). Fonts are being compared with the temporary font
+switcher (branch `burgundy-redesign`). After one is chosen, apply it and remove the switcher
+(see README, "Font experiment").

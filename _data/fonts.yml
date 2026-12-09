@@ -1,0 +1,20 @@
+# TEMPORARY: font options shown by the font switcher (_includes/font-switcher.html).
+# Each id matches a [data-font="…"] block in assets/css/fonts.css.
+- id: current
+  name: "Newsreader + Inter (current)"
+  sample: "'Newsreader', serif"
+- id: inter
+  name: "Inter"
+  sample: "'Inter', sans-serif"
+- id: source-sans
+  name: "Source Sans 3"
+  sample: "'Source Sans 3', sans-serif"
+- id: plex
+  name: "IBM Plex Sans"
+  sample: "'IBM Plex Sans', sans-serif"
+- id: atkinson
+  name: "Atkinson Hyperlegible Next"
+  sample: "'Atkinson Hyperlegible Next', sans-serif"
+- id: lexend
+  name: "Lexend + Source Sans 3"
+  sample: "'Lexend', sans-serif"

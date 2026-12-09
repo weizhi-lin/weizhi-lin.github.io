@@ -16,15 +16,25 @@ import numpy as np
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "img", "illustrations")
 
-# Site palette
-SLATE = "#6F7E8E"
-BLUE = "#78A3C2"
-TEAL = "#7EC1BA"
-CORAL = "#F16754"
-ORANGE = "#FFA74E"
-PURPLE = "#B588A3"
-GRAY = "#959595"
-INK = "#1F2A37"
+# Site palette (burgundy & mist). The old role names are kept so the drawing code
+# is unchanged; each now points at the palette colour for that role.
+BURGUNDY = "#351018"    # primary text / emphasis
+WINE = "#6D1E21"        # main contribution
+DUSTY_ROSE = "#A65D63"  # human interaction
+SOFT_ROSE = "#D4A0A2"   # secondary emphasis
+DEEP_SLATE = "#526B7C"  # modeling / inference
+MIST = "#90A1B2"        # geometry / sensing
+PALE_BLUE = "#C2CFD8"   # supporting structure
+CREAM = "#E1D5C5"       # context / background
+
+SLATE = DEEP_SLATE      # models, reference objects, axes marks
+BLUE = MIST             # geometry, related cases
+TEAL = "#A7B8C5"        # supporting fills (pale blue, one step darker for visibility)
+CORAL = WINE            # target / main contribution
+ORANGE = DUSTY_ROSE     # secondary emphasis (change point, tangent plane)
+PURPLE = SOFT_ROSE
+GRAY = "#9A9192"
+INK = BURGUNDY
 
 
 def hex2rgb(h):
@@ -165,7 +175,7 @@ OBJECTS = [
     MEAN + np.array([-0.04, -0.07, 0.07, 4.0, 0.04, -0.06, 0.02, -0.06]),
 ]
 TARGET = 2
-TARGET_COLORS = [TEAL, BLUE, CORAL, TEAL, TEAL, BLUE, ORANGE, TEAL, BLUE]
+TARGET_COLORS = [TEAL, BLUE, DUSTY_ROSE, TEAL, TEAL, BLUE, SOFT_ROSE, TEAL, BLUE]
 
 
 def gray_fill(p, k):
@@ -200,8 +210,8 @@ def hero():
             '<linearGradient id="mf" x1="0" y1="0" x2="0" y2="1">'
             f'<stop offset="0" stop-color="{BLUE}" stop-opacity="0.16"/>'
             f'<stop offset="1" stop-color="{TEAL}" stop-opacity="0.05"/></linearGradient>'
-            '<radialGradient id="halo"><stop offset="0" stop-color="#F16754" stop-opacity="0.35"/>'
-            '<stop offset="1" stop-color="#F16754" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="halo"><stop offset="0" stop-color="{SOFT_ROSE}" stop-opacity="0.45"/>'
+            f'<stop offset="1" stop-color="{SOFT_ROSE}" stop-opacity="0"/></radialGradient>'
             '</defs>']
 
     # ---- manifold sheet
@@ -272,7 +282,7 @@ def hero():
             body += render_object(coef, ox, oy, sz, R, target_fill, "#ffffff", 1.5,
                                   mesh_stroke="rgba(31,42,55,0.14)", explode=0.10)
         else:
-            body += render_object(coef, ox, oy, sz, R, gray_fill, "#3E5468", 0.9)
+            body += render_object(coef, ox, oy, sz, R, gray_fill, "#3F5363", 0.9)
 
     return svg_doc(w, h, body,
                    "Conceptual schematic: from heterogeneous 3D objects to individualized modeling",
@@ -297,7 +307,7 @@ def theme_geometry():
             return shade(TEAL, k)
         return gray_fill(p, k)
 
-    body += render_object(OBJECTS[1], 138, 150, 96, rot(-1.05, 0.2, 0.9), fill, "#3E5468", 0.9)
+    body += render_object(OBJECTS[1], 138, 150, 96, rot(-1.05, 0.2, 0.9), fill, "#3F5363", 0.9)
     # arrow
     body.append(f'<path d="M262,150 L316,150" stroke="{SLATE}" stroke-width="1.6" fill="none"/>'
                 f'<path d="M316,150 l-8,-5 v10z" fill="{SLATE}"/>')
@@ -313,13 +323,13 @@ def theme_geometry():
             a0, a1, b0, b1 = i / n, (i + 1) / n, j / n, (j + 1) / n
             am, bm = (a0 + a1) / 2, (b0 + b1) / 2
             val = 0.95 * math.exp(-((am - 0.68) ** 2 + (bm - 0.35) ** 2) / 0.05) - 0.85 * math.exp(-((am - 0.28) ** 2 + (bm - 0.70) ** 2) / 0.06)
-            col = mix("#ffffff", CORAL, val) if val > 0 else mix("#ffffff", TEAL, -val * 1.1)
+            col = mix("#ffffff", DUSTY_ROSE, val) if val > 0 else mix("#ffffff", DEEP_SLATE, -val * 0.9)
             pts = [P(a0, b0), P(a1, b0), P(a1, b1), P(a0, b1)]
             body.append('<path d="M' + " L".join(f"{f(x)},{f(y)}" for x, y in pts) +
                         f'Z" fill="{col}" stroke="{SLATE}" stroke-opacity="0.16" stroke-width="0.4"/>')
     body.append(f'<rect x="{gx}" y="{gy + gs + 26}" width="{gs}" height="7" rx="3.5" fill="url(#cb)"/>')
-    body.insert(0, '<defs><linearGradient id="cb"><stop offset="0" stop-color="#7EC1BA"/>'
-                   '<stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#F16754"/>'
+    body.insert(0, f'<defs><linearGradient id="cb"><stop offset="0" stop-color="{DEEP_SLATE}"/>'
+                   f'<stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="{DUSTY_ROSE}"/>'
                    '</linearGradient></defs>')
     return svg_doc(w, h, body, "Patch-based geometric representation",
                    "A surface mesh decomposed into patches, with one patch highlighted and mapped "
@@ -360,7 +370,7 @@ def theme_individual():
     band = 0.025 + 0.12 * (t[m] - cut)
     upper = [f"{f(X(a))},{f(Y(b))}" for a, b in zip(t[m], target[m] + band)]
     lower = [f"{f(X(a))},{f(Y(b))}" for a, b in zip(t[m][::-1], (target[m] - band)[::-1])]
-    body.append('<path d="M' + " L".join(upper + lower) + f'Z" fill="{TEAL}" fill-opacity="0.28"/>')
+    body.append('<path d="M' + " L".join(upper + lower) + f'Z" fill="{TEAL}" fill-opacity="0.45"/>')
     body.append('<polyline points="' + " ".join(f"{f(X(a))},{f(Y(b))}" for a, b in zip(t[m], target[m])) +
                 f'" fill="none" stroke="{CORAL}" stroke-width="2.2" stroke-dasharray="6 4"/>')
     obs_t = np.sort(rng.uniform(0.02, cut, 14))
@@ -394,7 +404,7 @@ def theme_monitoring():
         return y1 - v / 1.3 * (y1 - y0)
 
     body = [f'<rect width="{w}" height="{h}" fill="#fff"/>',
-            f'<rect x="{x0}" y="{f(Y(ucl))}" width="{x1 - x0}" height="{f(y1 - Y(ucl))}" fill="{TEAL}" fill-opacity="0.12"/>',
+            f'<rect x="{x0}" y="{f(Y(ucl))}" width="{x1 - x0}" height="{f(y1 - Y(ucl))}" fill="{TEAL}" fill-opacity="0.25"/>',
             f'<line x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}" stroke="{GRAY}" stroke-width="1"/>',
             f'<line x1="{x0}" y1="{y0 - 10}" x2="{x0}" y2="{y1}" stroke="{GRAY}" stroke-width="1"/>',
             f'<line x1="{x0}" y1="{f(Y(ucl))}" x2="{x1}" y2="{f(Y(ucl))}" stroke="{CORAL}" stroke-width="1.4" stroke-dasharray="7 5"/>',
@@ -414,8 +424,8 @@ def theme_monitoring():
         body.append('<polyline points="' + " ".join(f"{f(gx + a * 80)},{f(38 - b * 14)}" for a, b in zip(tt, prof)) +
                     f'" fill="none" stroke="{col}" stroke-width="1.6"/>')
     return svg_doc(w, h, body, "Monitoring statistic with a detected process change",
-                   "A control chart: in-control points in slate inside a teal band, a dashed control "
-                   "limit, a change point marked in orange, and out-of-control points in coral. Two "
+                   "A control chart: in-control points in slate inside a pale-blue band, a dashed control "
+                   "limit, a change point marked in rose, and out-of-control points in wine red. Two "
                    "small inset profiles contrast an in-control and a shifted functional profile.")
 
 

@@ -1,0 +1,65 @@
+/* TEMPORARY font experiment. Each block overrides only the type tokens in
+   site.css (:root). To keep one: copy its values into :root, update the Google
+   Fonts link in _includes/head.html, then delete this file, _data/fonts.yml,
+   _includes/font-switcher.html and the font_switcher key in _config.yml. */
+
+/* All-sans options: headings switch from the serif to the sans at weight 600. */
+[data-font="inter"] {
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+}
+[data-font="source-sans"] {
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+  --body-size: 18px;   /* smaller x-height than Inter */
+}
+[data-font="plex"] {
+  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+}
+[data-font="atkinson"] {
+  --sans: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+}
+[data-font="lexend"] {
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: "Lexend", var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 500;
+  --body-size: 18px;
+}
+
+/* Switcher panel (deliberately neutral, system font) */
+.type-switcher {
+  position: fixed; left: 16px; bottom: 16px; z-index: 500;
+  max-width: calc(100vw - 32px);
+  background: #fff; color: #1F2328; border: 1px solid #D0D7DE; border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .16);
+  font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.type-switcher__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; cursor: pointer; list-style: none; user-select: none;
+}
+.type-switcher__head::-webkit-details-marker { display: none; }
+.type-switcher__head strong { font-weight: 600; }
+.type-switcher__current { color: #57606A; }
+.type-switcher__list { list-style: none; margin: 0; padding: 0 8px 8px; display: grid; gap: 2px; }
+.type-switcher button {
+  display: flex; align-items: baseline; gap: 10px; width: 100%;
+  padding: 7px 8px; border: 0; border-radius: 8px; background: transparent;
+  color: #1F2328; font: inherit; text-align: left; cursor: pointer;
+}
+.type-switcher button:hover { background: #F3F4F6; }
+.type-switcher button:focus-visible { outline: 2px solid #0969DA; outline-offset: 1px; }
+.type-switcher button[aria-pressed="true"] { background: #EAEEF2; font-weight: 600; }
+.type-switcher__sample { flex: none; width: 2.2em; font-size: 17px; font-weight: 500; }
+@media print { .type-switcher { display: none; } }
