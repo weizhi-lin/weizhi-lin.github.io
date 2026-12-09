@@ -57,6 +57,7 @@ exclude:
   - minimal-light.gemspec
   - html_source_file/
   - tools/
+  - TODO.md
   - vendor
   - .bundle
 

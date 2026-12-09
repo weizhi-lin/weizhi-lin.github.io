@@ -127,17 +127,6 @@ projects:
       - label: "IEEE Access 2025"
         url: "https://doi.org/10.1109/ACCESS.2025.3531913"
 
-  - title: "Multimodal in-situ monitoring of additive manufacturing"
-    status: ongoing
-    theme: process-monitoring
-    question: >-
-      How can audio, visual, and geometric information collected during printing support print-error
-      monitoring and primitive-aware quality learning?
-    description: >-
-      Ongoing student research in the Twin Intelligence Lab, including the Fall 2026 Davidson Student
-      Scholar projects “MAVIS: Multimodal Audio-Visual In-Situ Print Error Monitoring” and
-      “Primitive-Aware Quality Learning and Process Optimization in Additive Manufacturing.”
-
 applications:
   - id: healthcare
     title: "Personalized healthcare and biosensing"
