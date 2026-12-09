@@ -1,0 +1,10 @@
+{%- assign t = include.theme -%}
+<article class="theme-card">
+  <div class="theme-card__media"><img src="{{ t.image | relative_url }}" alt="{{ t.alt | escape }}" loading="lazy" decoding="async"></div>
+  <div class="theme-card__body">
+    <span class="theme-card__num">THEME {{ t.number }}</span>
+    <h3>{{ t.title }}</h3>
+    <p>{{ t.summary }}</p>
+    <a class="text-link" href="{{ '/research/' | relative_url }}#{{ t.id }}">Explore this theme {% include icon.html name="arrow" %}</a>
+  </div>
+</article>

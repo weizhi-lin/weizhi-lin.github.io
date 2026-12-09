@@ -1,10 +1,3 @@
-<h1 id="mentoring"></h1>
-
-<h2>
-  Student Mentoring
-</h2>
-
-
 Mentored undergraduate and master’s students from diverse backgrounds in research at USC Viterbi and the Huang Lab.
 
 #### Software Development for Automated Registration

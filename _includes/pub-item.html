@@ -1,0 +1,19 @@
+{%- comment -%} One publication entry. Usage: {% include pub-item.html pub=link %} {%- endcomment -%}
+{%- assign p = include.pub -%}
+<li class="pub" id="{{ p.id }}">
+  <div class="pub__thumb">
+    <img src="{{ p.thumb | default: p.image | relative_url }}" alt="Figure from “{{ p.title | strip_html | escape }}”" loading="lazy" decoding="async">
+    <span class="pub__badge">{{ p.conference_short }}</span>
+  </div>
+  <div>
+    <h3 class="pub__title">{% if p.pdf and p.pdf != "" %}<a href="{{ p.pdf }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</h3>
+    <p class="pub__authors">{{ p.authors }}</p>
+    <p class="pub__venue">{{ p.conference }}</p>
+    <div class="pub__links">
+      {%- if p.pdf and p.pdf != "" %}
+      <a class="btn btn--ghost btn--sm" href="{{ p.pdf }}" target="_blank" rel="noopener">{% if p.pdf contains "doi.org" %}DOI{% else %}PDF{% endif %} {% include icon.html name="external" %}</a>
+      {%- endif %}
+      {%- if p.award %}<span class="chip chip--award">{{ p.award }}</span>{% endif %}
+    </div>
+  </div>
+</li>

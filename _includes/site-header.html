@@ -1,0 +1,20 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title }}, home">
+      {% include icon.html name="mark" class="brand__mark" %}<span>{{ site.title }}</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-list">
+        {% include icon.html name="menu" %}<span>Menu</span>
+      </button>
+      <ul class="nav__list" id="nav-list">
+        {%- assign current = page.nav | default: "" -%}
+        {%- if current == "" and page.url == "/" %}{% assign current = "home" %}{% endif -%}
+        {%- for link in site.data.navigation.main %}
+        <li><a class="nav__link" href="{{ link.url | relative_url }}"{% if current == link.key or page.url == link.url %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>

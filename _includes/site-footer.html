@@ -1,0 +1,52 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <p class="footer__name">{{ site.title }}, {{ site.subposition }}</p>
+        <p>{{ site.position }}<br>{{ site.subaffiliation }}<br>{{ site.affiliation }}</p>
+        {% include social.html %}
+      </div>
+      <div>
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="{{ '/research/' | relative_url }}">Research</a></li>
+          <li><a href="{{ '/publications/' | relative_url }}">Publications</a></li>
+          <li><a href="{{ '/presentations/' | relative_url }}">Presentations</a></li>
+          <li><a href="{{ '/news/' | relative_url }}">News</a></li>
+          <li><a href="{{ '/software/' | relative_url }}">Software &amp; patents</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Students</h2>
+        <ul>
+          <li><a href="{{ '/lab/' | relative_url }}">Twin Intelligence Lab</a></li>
+          <li><a href="{{ site.lab_flyer | relative_url }}" target="_blank" rel="noopener">Research opportunities (PDF)</a></li>
+          <li><a href="{{ site.research_form }}" target="_blank" rel="noopener">Research interest form</a></li>
+          <li><a href="{{ '/teaching/' | relative_url }}">Teaching &amp; project mentoring</a></li>
+          <li><a href="{{ '/how-to-choose-topic/' | relative_url }}">Final-project topic guide</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>© {{ site.time | date: "%Y" }} {{ site.title }}</span>
+      <span>Last updated {{ site.time | date: "%B %Y" }}</span>
+    </div>
+  </div>
+</footer>
+<script>
+  // Mobile navigation toggle (only script on the site besides analytics)
+  (function () {
+    var nav = document.getElementById('site-nav');
+    var btn = nav && nav.querySelector('.nav__toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); btn.focus();
+      }
+    });
+  })();
+</script>

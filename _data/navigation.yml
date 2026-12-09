@@ -1,25 +1,21 @@
+# Main navigation. `key` is matched against a page's `nav:` front matter
+# (falls back to the URL) to highlight the current section.
 main:
-
-  # - title: "News"
-  #   url: ./#news
-  
   - title: "Home"
     url: /
-    
-  - title: "Bio"
-    url: /bio/
-
+    key: home
+  - title: "Research"
+    url: /research/
+    key: research
   - title: "Publications"
     url: /publications/
-
+    key: publications
+  - title: "Lab"
+    url: /lab/
+    key: lab
   - title: "Teaching"
     url: /teaching/
-
-  - title: "Honors"
-    url: /honors/
-    
-  - title: "Software"
-    url: /software/
-
-  - title: "Twin Intelligence Lab"
-    url: /lab/
+    key: teaching
+  - title: "About"
+    url: /about/
+    key: about

@@ -1,0 +1,80 @@
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- if page.layout == "homepage" %}
+  <title>{{ site.title }} | {{ site.affiliation }}</title>
+  {%- else %}
+  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }} | {{ site.affiliation }}</title>
+  {%- endif %}
+  <meta name="google-site-verification" content="gcwzdLb_WzNkiGcMjYOQ0v4Rs__SvKzqzQuCXMbFNHI" />
+  {%- assign page_description = page.description | default: site.description %}
+  <meta name="description" content="{{ page_description | strip_newlines | escape }}">
+  {%- if site.keywords %}
+  <meta name="keywords" content="{{ site.keywords }}">
+  {%- endif %}
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+
+  <!-- Favicon -->
+  <link rel="icon" href="{{ '/assets/img/web/favicon-64.png' | relative_url }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ '/assets/img/web/apple-touch-icon.png' | relative_url }}">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+
+  <!-- Site styles -->
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+
+  {%- if page.mathjax %}
+  <script>
+    MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] } };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  {%- endif %}
+
+  <!-- Social cards -->
+  <meta property="og:title" content="{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }} | {{ site.affiliation }}">
+  <meta property="og:description" content="{{ page_description | strip_newlines | escape }}">
+  <meta property="og:image" content="{{ '/assets/img/web/portrait.jpg' | absolute_url }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:type" content="profile">
+  <meta name="twitter:card" content="summary">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Weizhi Lin",
+      "honorificSuffix": "Ph.D.",
+      "jobTitle": "Assistant Professor",
+      "affiliation": { "@type": "CollegeOrUniversity", "name": "San José State University", "url": "https://www.sjsu.edu/" },
+      "department": { "@type": "Organization", "name": "Department of Industrial and Systems Engineering" },
+      "email": "mailto:{{ site.email }}",
+      "url": "{{ site.url }}/",
+      "image": "{{ '/assets/img/web/portrait.jpg' | absolute_url }}",
+      "sameAs": ["{{ site.google_scholar }}", "{{ site.github_link }}", "{{ site.linkedin }}"],
+      "knowsAbout": [
+        "Domain-informed statistical learning",
+        "Small-sample learning",
+        "Geometric data analysis",
+        "Functional data analysis",
+        "Manifold-based shape modeling",
+        "Statistical process monitoring",
+        "Quality control",
+        "Additive manufacturing"
+      ]
+    }
+  </script>
+
+  {%- if site.google_analytics and jekyll.environment == "production" %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '{{ site.google_analytics }}');
+  </script>
+  {%- endif %}
+</head>

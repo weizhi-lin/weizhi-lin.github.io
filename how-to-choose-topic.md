@@ -2,9 +2,10 @@
 layout: default
 title: "How to Choose a Topic for Your Final Project"
 permalink: /how-to-choose-topic/
+nav: teaching
+eyebrow: Teaching
+lead: A guide for undergraduate and master’s students (UG and MS) planning a capstone or final-year project.
 ---
-
-## How to Choose a Topic for Your Final Project (UG and MS students)
 
 - This guide is intended for students who would like to work with me on a capstone or final-year project, such as ISE 298. It is not intended for students seeking research project opportunities. 
 - If you would like to work with me on your final-year project, please review this guide carefully and identify a few potential project topics or directions before reaching out. 

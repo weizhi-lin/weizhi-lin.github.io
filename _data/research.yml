@@ -1,0 +1,157 @@
+# Research content used by the homepage and /research/.
+# Publication ids refer to the `id` fields in _data/publications.yml and _data/conference.yml.
+
+themes:
+  - id: geometric-representation
+    number: "01"
+    title: "Geometric Representation and Spatial Modeling"
+    image: "/assets/img/illustrations/theme-geometry.svg"
+    alt: "A surface mesh divided into patches, with one patch mapped to a flat parameter domain carrying a spatial field."
+    summary: >-
+      Domain-informed and manifold-based representations that preserve surface geometry, spatial
+      structure, and variation across heterogeneous objects.
+    challenge: >-
+      Raw coordinates of 3D shapes, meshes, and point clouds are not directly comparable across objects.
+    detail: >-
+      Freeform products and other complex objects are observed as dense surface meshes or point clouds
+      whose raw coordinates are not directly comparable from one object to the next. This theme develops
+      representations that decompose surfaces into meaningful geometric primitives and patches, establish
+      correspondence between objects, and model deviations as functions defined on the surface, so that
+      geometric variation can be analyzed in a structured, interpretable way.
+    keywords: ["3D shapes", "surface meshes", "point clouds", "spatial fields", "shape spaces", "registration"]
+    publications: ["fmp-2024", "case-2024", "patch-2025", "ainr-2025", "landmark-2023", "sdg-2020", "iise-2020"]
+
+  - id: small-sample-learning
+    number: "02"
+    title: "Small-Sample Learning and Individualized Inference"
+    image: "/assets/img/illustrations/theme-individualized.svg"
+    alt: "Curves from several related individuals and their shared mean, with a target individual's early observations and an individualized forecast band."
+    summary: >-
+      Methods that learn shared structure across related cases while preserving target-specific
+      differences, supporting inference and prediction with limited samples.
+    challenge: >-
+      Rich data per unit, but only a few independent participants, products, or experimental units.
+    detail: >-
+      A participant may generate thousands of sensing measurements, and a scanned object may contain
+      millions of coordinates, yet the number of independent people or products remains small. This theme
+      develops methods that borrow strength from related cases through shared structure while keeping
+      the characteristics of the target case, so that inference and prediction stay reliable and
+      individualized when samples are limited and heterogeneity is substantial.
+    keywords: ["limited samples", "heterogeneity", "shared structure", "individualized prediction", "functional data"]
+    publications: ["fmp-2024", "case-2024", "biofouling-2023", "iise-2022"]
+
+  - id: process-monitoring
+    number: "03"
+    title: "Statistical Process Monitoring and Quality Control"
+    image: "/assets/img/illustrations/theme-monitoring.svg"
+    alt: "A control chart with in-control points inside a band, a dashed control limit, a marked change point, and out-of-control points highlighted."
+    summary: >-
+      Statistical methods using functional, geometric, and multimodal sensing data for process
+      monitoring, change detection, fault identification, and quality assessment.
+    challenge: >-
+      Quality is defined over shapes, signals, and images rather than a handful of scalar measurements.
+    detail: >-
+      When the quality of a product or process is expressed through surfaces, signals, or images,
+      classical monitoring tools that track a few scalar measurements are not enough. This theme develops
+      statistical methods that use functional, geometric, and multimodal sensing data to qualify products,
+      detect changes, and identify and localize faults.
+    keywords: ["process monitoring", "change detection", "fault identification", "accuracy qualification", "multimodal sensing"]
+    publications: ["ainr-2025", "patch-2025", "landmark-2023", "mmwave-2025"]
+
+# Representative projects. status: "published" or "ongoing".
+projects:
+  - title: "Manufacturing primitives for freeform shape quality"
+    status: published
+    theme: geometric-representation
+    image: "/assets/img/web/CIRP.jpg"
+    alt: "Pipeline figure: shape and deviation representation, shape segmentation, primitive learning, and deviation reconstruction."
+    question: >-
+      Can complex freeform shapes be described by a finite set of manufacturing primitives so that shape
+      quality can be learned from a small number of products?
+    description: >-
+      A representation scheme that decomposes freeform geometries into finite manufacturing primitives,
+      with automated primitive extraction and learning to reduce complexity in additive manufacturing
+      quality assurance.
+    links:
+      - label: "CIRP Annals 2024"
+        url: "https://doi.org/10.1016/j.cirp.2024.03.009"
+      - label: "IEEE CASE 2024"
+        url: "https://doi.org/10.1109/CASE59546.2024.10711345"
+
+  - title: "Geometric registration and product qualification"
+    status: published
+    theme: process-monitoring
+    image: "/assets/img/web/AINR.jpg"
+    alt: "Figure from the AINR paper: deviation-aware segmentation of a dental-arch surface and segment-wise non-rigid registration colored by mean curvature."
+    question: >-
+      How can a scanned freeform product be compared with its design when surfaces are complex and
+      deviations are localized?
+    description: >-
+      Automated surface patch extraction, deviation-aware landmark selection, and intrinsic non-rigid
+      registration for accuracy qualification of complex freeform products in 3D printing.
+    links:
+      - label: "IISE Transactions 2025"
+        url: "https://doi.org/10.1080/24725854.2025.2561558"
+      - label: "IEEE TASE 2025"
+        url: "https://doi.org/10.1109/TASE.2025.3535900"
+      - label: "IISE Transactions 2023"
+        url: "https://doi.org/10.1080/24725854.2023.2280606"
+
+  - title: "Functional modeling of biosensing measurements"
+    status: published
+    theme: small-sample-learning
+    image: "/assets/img/web/Biofouling.jpg"
+    alt: "Biosensor current–voltage curves showing fouled and corrected signals, with functional basis coefficients."
+    question: >-
+      How can biosensing signals be characterized and corrected for biofouling when measurements vary
+      across electrodes and patients?
+    description: >-
+      Multiresolution functional characterization of current–voltage sensing signals to model and correct
+      biofouling in multi-receptor biosensors.
+    links:
+      - label: "IISE Transactions 2023"
+        url: "https://doi.org/10.1080/24725854.2023.2222162"
+
+  - title: "Internal defect identification from millimeter-wave imaging"
+    status: published
+    theme: process-monitoring
+    image: "/assets/img/web/ieee-access.jpg"
+    alt: "System overview: a near-field SAR millimeter-wave scanning setup and a decomposition of the image into background pattern, defects, and noise."
+    question: >-
+      How can internal defects be identified and localized from noisy near-field millimeter-wave images?
+    description: >-
+      A stabilized near-field SAR millimeter-wave imaging system combined with a statistical decomposition
+      that separates structured background patterns from defects for automated identification and
+      localization.
+    links:
+      - label: "IEEE Access 2025"
+        url: "https://doi.org/10.1109/ACCESS.2025.3531913"
+
+  - title: "Multimodal in-situ monitoring of additive manufacturing"
+    status: ongoing
+    theme: process-monitoring
+    question: >-
+      How can audio, visual, and geometric information collected during printing support print-error
+      monitoring and primitive-aware quality learning?
+    description: >-
+      Ongoing student research in the Twin Intelligence Lab, including the Fall 2026 Davidson Student
+      Scholar projects “MAVIS: Multimodal Audio-Visual In-Situ Print Error Monitoring” and
+      “Primitive-Aware Quality Learning and Process Optimization in Additive Manufacturing.”
+
+applications:
+  - id: healthcare
+    title: "Personalized healthcare and biosensing"
+    icon: biosensing
+    text: "Sensing signals and physiological measurements that differ from person to person."
+  - id: manufacturing
+    title: "High-mix, low-volume manufacturing"
+    icon: manufacturing
+    text: "Quality assurance when products are customized and few copies of each are made."
+  - id: robotics
+    title: "Robotics and embodied AI"
+    icon: robotics
+    text: "Shape representations for systems that perceive and interact with freeform physical objects."
+  - id: environment
+    title: "Environmental sensing and monitoring"
+    icon: environment
+    text: "Spatial fields reconstructed and monitored from a limited number of sensor locations."

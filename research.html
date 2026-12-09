@@ -1,0 +1,91 @@
+---
+layout: default
+title: Research
+permalink: /research/
+nav: research
+wide: true
+eyebrow: Research
+heading: Domain-informed small-sample learning for heterogeneous geometric and functional data
+description: "Research of Weizhi Lin: statistical and machine-learning methods for 3D shapes, spatial fields, and sensing signals when samples are limited and heterogeneity is substantial."
+lead: Statistical and machine-learning methods for complex data, particularly when samples are limited and substantial heterogeneity exists across people, products, or experimental conditions.
+---
+{%- assign r = site.data.research -%}
+{%- assign allpubs = site.data.publications.main | concat: site.data.conference.main -%}
+
+<div class="vision block-gap-after">
+  <div>
+    <p class="eyebrow">The challenge</p>
+    <p class="vision__question">Small samples do not mean <span>little data</span>.</p>
+  </div>
+  <div class="vision__body">
+    <p>A participant may generate thousands of sensing measurements, and an object may contain millions of point-cloud coordinates, while the number of independent participants or objects remains limited. My research uses geometric structure, domain knowledge, and statistical learning to model such observations: learning shared structure across related cases while preserving the differences that matter for each person or product.</p>
+    <ul class="keywords" aria-label="Data types">
+      <li class="chip">3D shapes &amp; surface meshes</li>
+      <li class="chip">Point clouds</li>
+      <li class="chip">Spatial fields</li>
+      <li class="chip">Sensing signals</li>
+      <li class="chip">Trajectories</li>
+    </ul>
+  </div>
+</div>
+
+<p class="eyebrow">Methodological themes</p>
+{%- for t in r.themes %}
+<section class="theme-block" id="{{ t.id }}" aria-labelledby="{{ t.id }}-title">
+  <figure class="theme-block__media">
+    <img src="{{ t.image | relative_url }}" alt="{{ t.alt | escape }}" loading="lazy" decoding="async" width="480" height="300">
+  </figure>
+  <div>
+    <span class="theme-card__num">THEME {{ t.number }}</span>
+    <h2 id="{{ t.id }}-title">{{ t.title }}</h2>
+    <p class="theme-block__challenge">{{ t.challenge }}</p>
+    <p>{{ t.detail }}</p>
+    <ul class="keywords" aria-label="Keywords">
+      {%- for k in t.keywords %}<li class="chip">{{ k }}</li>{% endfor %}
+    </ul>
+    {%- if t.publications %}
+    <div class="related">
+      <h3>Related publications</h3>
+      <ul>
+        {%- for pid in t.publications %}
+        {%- assign pub = allpubs | where: "id", pid | first %}
+        {%- if pub %}
+        <li>{% if pub.pdf and pub.pdf != "" %}<a href="{{ pub.pdf }}" target="_blank" rel="noopener">{{ pub.title }}</a>{% else %}{{ pub.title }}{% endif %}<span>{{ pub.conference }}</span></li>
+        {%- endif %}
+        {%- endfor %}
+      </ul>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{%- endfor %}
+
+<section class="block-gap" aria-labelledby="projects-title">
+  <div class="section-head">
+    <p class="eyebrow">Selected research</p>
+    <h2 id="projects-title">Representative projects</h2>
+    <p>Published work is linked to the corresponding papers; ongoing work is labeled as such.</p>
+  </div>
+  <div class="project-grid">
+    {%- for p in r.projects %}
+    {% include project-card.html project=p %}
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="block-gap" aria-labelledby="apps-title">
+  <div class="section-head">
+    <p class="eyebrow">Applications</p>
+    <h2 id="apps-title">Where the methods are applied</h2>
+    <p>The methods are developed for problems that share the same structure, limited independent units, rich observations per unit, and meaningful differences across units. They are applied in several application domains.</p>
+  </div>
+  <div class="app-grid">
+    {%- for a in r.applications %}
+    <div class="app">
+      {% include icon.html name=a.icon class="app__icon" %}
+      <h3>{{ a.title }}</h3>
+      <p>{{ a.text }}</p>
+    </div>
+    {%- endfor %}
+  </div>
+</section>
