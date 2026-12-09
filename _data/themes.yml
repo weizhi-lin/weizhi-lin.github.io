@@ -1,0 +1,20 @@
+# TEMPORARY: colour themes offered by the theme switcher (see assets/css/themes.css).
+# swatches: primary, accent, secondary, light
+- id: baseline
+  name: "Current (baseline)"
+  swatches: ["#1C2733", "#F16754", "#7EC1BA", "#F5F7F9"]
+- id: mediterranean
+  name: "A · Mediterranean Blue & Yellow"
+  swatches: ["#05256D", "#FFDE4E", "#81C4FB", "#6D1E21"]
+- id: scientific
+  name: "B · Scientific Blue & Rose"
+  swatches: ["#104E8B", "#B22222", "#5F89B1", "#C5E9E3", "#F2DADA"]
+- id: terracotta
+  name: "C · Terracotta & Coastal Blue"
+  swatches: ["#6A5239", "#B54520", "#629ACC", "#F0E5CA", "#9DB6C3"]
+- id: slate-mauve
+  name: "D · Muted Slate & Mauve"
+  swatches: ["#7898B8", "#C18D9E", "#ADC5D8", "#DCE8EF", "#9EA7C0"]
+- id: burgundy
+  name: "E · Burgundy & Mist Blue"
+  swatches: ["#351018", "#6D1E21", "#90A1B2", "#E1D5C5"]

@@ -1,0 +1,35 @@
+{%- comment -%}
+  TEMPORARY colour-theme switcher for design evaluation.
+  Remove: delete this file, assets/css/themes.css and _data/themes.yml, and set
+  theme_switcher: false (or delete the key) in _config.yml.
+{%- endcomment -%}
+<details class="theme-switcher" open>
+  <summary class="theme-switcher__head"><strong>Colour theme</strong> <span class="theme-switcher__current" id="theme-current"></span></summary>
+  <ul class="theme-switcher__list">
+    {%- for t in site.data.themes %}
+    <li><button type="button" data-theme-id="{{ t.id }}" aria-pressed="false">
+      <span class="theme-switcher__swatches" aria-hidden="true">{% for c in t.swatches %}<span style="background:{{ c }}"></span>{% endfor %}</span>
+      {{ t.name }}
+    </button></li>
+    {%- endfor %}
+  </ul>
+</details>
+<script>
+  (function () {
+    var root = document.documentElement, KEY = 'site-theme';
+    var buttons = document.querySelectorAll('.theme-switcher [data-theme-id]');
+    var label = document.getElementById('theme-current');
+    if (window.innerWidth < 700) document.querySelector('.theme-switcher').removeAttribute('open');
+    function apply(id) {
+      if (id && id !== 'baseline') root.setAttribute('data-theme', id); else root.removeAttribute('data-theme');
+      try { id && id !== 'baseline' ? localStorage.setItem(KEY, id) : localStorage.removeItem(KEY); } catch (e) {}
+      buttons.forEach(function (b) {
+        var on = b.getAttribute('data-theme-id') === (id || 'baseline');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) label.textContent = b.textContent.trim().split(' · ')[0].replace('Current (baseline)', 'Baseline');
+      });
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-theme-id')); }); });
+    apply(root.getAttribute('data-theme') || 'baseline');
+  })();
+</script>

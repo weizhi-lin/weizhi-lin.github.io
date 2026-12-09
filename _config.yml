@@ -29,6 +29,9 @@ lang: en
 hero_image: /assets/img/illustrations/hero-shape-manifold.svg
 hero_image_alt: "Conceptual schematic: five related but heterogeneous 3D freeform surface meshes, each decomposed into patches, with one target object highlighted in teal, coral and orange. Below, a curved shape-space manifold places each object as a point, linking the target to related objects and to the population mean."
 
+# TEMPORARY: show the colour-theme switcher (assets/css/themes.css). Set to false to hide.
+theme_switcher: true
+
 # Student recruitment links (used on the homepage, lab page and footer)
 lab_flyer: /assets/files/TI-Lab_WeizhiLin_Fall2026.pdf
 research_form: https://forms.gle/BchCf2Q5z1SqpaN47

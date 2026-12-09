@@ -51,3 +51,23 @@ bundle exec jekyll serve
 
 Then open http://localhost:4000. Google Analytics only loads in production builds
 (`JEKYLL_ENV=production`).
+
+## Colour-theme experiment (temporary)
+
+`theme_switcher: true` in `_config.yml` shows a panel (bottom-left) that switches between the
+baseline and five candidate palettes instantly; the choice is remembered in the browser, and
+`?theme=<id>` in the URL selects one directly (`baseline`, `mediterranean`, `scientific`,
+`terracotta`, `slate-mauve`, `burgundy`).
+
+All colours go through semantic tokens defined in `:root` at the top of `assets/css/site.css`;
+each theme in `assets/css/themes.css` only overrides those tokens.
+
+**To apply a theme permanently**
+
+1. Copy the token values from that theme's `[data-theme="…"]` block in `assets/css/themes.css`
+   into the matching lines of `:root` in `assets/css/site.css`.
+2. Remove the experiment: delete `assets/css/themes.css`, `_includes/theme-switcher.html` and
+   `_data/themes.yml`; remove the `theme_switcher` key from `_config.yml`; delete the
+   `{% if site.theme_switcher %}…{% endif %}` blocks in `_includes/head.html` and both layouts.
+3. Optionally re-colour the SVG illustrations (`tools/make_illustrations.py`, palette constants
+   at the top) and re-run the script.

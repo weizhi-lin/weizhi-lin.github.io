@@ -26,6 +26,21 @@
 
   <!-- Site styles -->
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  {%- if site.theme_switcher %}
+  <!-- TEMPORARY colour-theme experiment -->
+  <link rel="stylesheet" href="{{ '/assets/css/themes.css' | relative_url }}">
+  <script>
+    (function () {
+      var ok = [{% for t in site.data.themes %}"{{ t.id }}"{% unless forloop.last %},{% endunless %}{% endfor %}];
+      var t = null;
+      try {
+        t = new URLSearchParams(location.search).get('theme');
+        if (t === null) t = localStorage.getItem('site-theme');
+      } catch (e) {}
+      if (t && t !== 'baseline' && ok.indexOf(t) > -1) document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  {%- endif %}
 
   {%- if page.mathjax %}
   <script>
