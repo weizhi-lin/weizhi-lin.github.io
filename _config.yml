@@ -27,7 +27,7 @@ lang: en
 # To use the final hero artwork, add the file (SVG, or PNG/JPG at least 1920 px wide,
 # ideally 16:10) to assets/img/ and point hero_image at it.
 hero_image: /assets/img/illustrations/hero-shape-manifold.svg
-hero_image_alt: "Conceptual schematic: five related but heterogeneous 3D freeform surface meshes, each decomposed into patches, with one target object highlighted in teal, coral and orange. Below, a curved shape-space manifold places each object as a point, linking the target to related objects and to the population mean."
+hero_image_alt: "Conceptual schematic: a molar tooth, a functional signal, a gear and a bunny float above a curved latent shape manifold, each linked to its own point. Contours around the population mean show shared structure, and a path from the mean leads to the highlighted target, the gear, surrounded by an uncertainty region."
 
 
 # Student recruitment links (used on the homepage, lab page and footer)
@@ -58,7 +58,6 @@ exclude:
   - minimal-light.gemspec
   - html_source_file/
   - tools/
-  - TODO.md
   - vendor
   - .bundle
 

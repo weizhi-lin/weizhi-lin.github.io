@@ -1,6 +1,8 @@
-"""Theme 1 illustration: heterogeneous 3D objects -> surface patches -> latent shape manifold.
+"""Homepage hero and Theme 1 illustrations: heterogeneous 3D objects -> surface patches ->
+latent shape manifold.
 
-Writes assets/img/illustrations/theme-geometry.svg (vector layout with embedded WebP renders).
+Writes assets/img/illustrations/hero-shape-manifold.svg and theme-geometry.svg (vector layout
+with embedded WebP renders).
 Needs numpy, Pillow and scikit-image (marching cubes):  pip install numpy pillow scikit-image
 Run from the repository root:  python3 tools/make_theme_geometry.py
 
@@ -17,7 +19,7 @@ import numpy as np
 from PIL import Image
 from skimage.measure import marching_cubes
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "img", "illustrations", "theme-geometry.svg")
+DIR = os.path.join(os.path.dirname(__file__), "..", "assets", "img", "illustrations")
 
 BURGUNDY, WINE, DUSTY_ROSE, SOFT_ROSE = "#351018", "#6D1E21", "#A65D63", "#D4A0A2"
 DEEP_SLATE, MIST, PALE_BLUE, CREAM = "#526B7C", "#90A1B2", "#C2CFD8", "#E1D5C5"
@@ -190,9 +192,24 @@ def render(v, fc, nrm, vcol, R, W, H, pad=0.06, patch=None, edge=None, gloss=0.3
     return Image.fromarray(rgba, "RGBA").resize((W, H), Image.LANCZOS)
 
 
+def gear_patches(v, nrm):
+    """Gear: patches follow the part's features instead of k-means, so no patch spans a hole.
+    100 = cylindrical outer face of the hub, 101 = one tooth (top and flanks), 102 = top face of
+    the disc between teeth and hub, 103 = everything else."""
+    r = np.hypot(v[:, 0], v[:, 1])
+    th = np.arctan2(v[:, 1], v[:, 0])
+    lab = np.full(len(v), 103)
+    lab[(r > 0.52) & (r < 0.76) & (nrm[:, 2] > 0.7) & (v[:, 2] > 0.15)] = 102
+    tooth_c = 2 * math.pi * 10 / 14      # a tooth facing the viewer
+    dth = np.angle(np.exp(1j * (th - tooth_c)))
+    lab[(r > 0.80) & (np.abs(dth) < math.pi / 14 * 0.9)] = 101
+    lab[(r > 0.36) & (r < 0.48) & (np.abs(nrm[:, 2]) < 0.5) & (v[:, 2] > 0.18)] = 100
+    return lab
+
+
 def object_render(sdf, lo, hi, R, W, H, k, coloured, seed, n=96):
     v, fc, nrm = mesh(sdf, lo, hi, n)
-    lab = patches(v, nrm, k, seed)
+    lab = gear_patches(v, nrm) if sdf is gear else patches(v, nrm, k, seed)
     base = rgb("#DDE3E8")
     vcol = np.tile(base, (len(v), 1))
     for pidx, ci in coloured.items():
@@ -246,17 +263,13 @@ def arrow(x, y, length, col, direction=1, h=10):
     return '<path d="M' + " L".join(f"{a:.1f},{b:.1f}" for a, b in pts) + f'Z" fill="{col}"/>'
 
 
-def main():
+def theme_figure():
     W, H = 480, 300
     RS = 2   # raster scale relative to the viewBox (crisp on high-density screens)
     body = [f'<rect width="{W}" height="{H}" fill="#fff"/>']
 
     # 1. objects (healthcare / mechanical / freeform), patches coloured by cluster
-    objs = [
-        (tooth, (-1.25, -1.1, -1.75), (1.25, 1.1, 1.25), rot(-1.25, 0.0, 0.45), 9, {1: 0, 4: 1, 6: 2}, 3),
-        (gear, (-1.2, -1.2, -0.35), (1.2, 1.2, 0.6), rot(-0.95, 0.0, 0.35), 10, {2: 0, 5: 3, 8: 2}, 5),
-        (bunny, (-1.45, -0.85, -0.95), (1.45, 0.85, 1.80), rot(-1.35, 0.0, -0.55), 12, {1: 1, 4: 0, 7: 3, 10: 2}, 2),
-    ]
+    objs = [OBJECTS[n] for n in ("tooth", "gear", "bunny")]
     slots = [(18, 16, 124, 86), (12, 108, 134, 86), (14, 198, 130, 94)]
     for (sdf, lo, hi, R, k, col, seed), (x, y, w, h) in zip(objs, slots):
         im = object_render(sdf, lo, hi, R, w * RS, h * RS, k, col, seed, n=140 if sdf is gear else 96)
@@ -268,10 +281,9 @@ def main():
     # 2. extracted surface patches, one per primitive cluster (same colours), stacked so that
     #    their links to the manifold do not cross
     order = [1, 0, 3, 2]                        # cluster index for each row, top to bottom
-    kinds = {0: "dome", 1: "saddle", 2: "cylinder", 3: "ridge"}
     pslots = [(192, 22 + 64 * r) for r in range(4)]
     for (x, y), ci in zip(pslots, order):
-        body.append(embed(patch_render(kinds[ci], CLUSTER[ci], 76 * RS, 58 * RS), x, y, 76, 58))
+        body.append(embed(patch_render(PATCH_KIND[ci], CLUSTER[ci], 76 * RS, 58 * RS), x, y, 76, 58))
 
     # 3. latent manifold: a curved sheet; patch primitives form clusters on it
     def mz(u, t):
@@ -323,9 +335,146 @@ def main():
             "curved latent manifold.")
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">\n'
            f'<title id="t">{title}</title>\n<desc id="d">{desc}</desc>\n' + "\n".join(body) + "\n</svg>\n")
-    with open(OUT, "w") as fh:
-        fh.write(svg)
-    print(f"{OUT}: {os.path.getsize(OUT) / 1024:.0f} KB")
+    return svg
+
+
+OBJECTS = {   # sdf, bounding box, view rotation, number of patches, {patch: cluster}, k-means seed
+    "tooth": (tooth, (-1.25, -1.1, -1.75), (1.25, 1.1, 1.25), rot(-1.25, 0.0, 0.45), 9, {1: 0, 4: 1, 6: 2}, 3),
+    "gear": (gear, (-1.2, -1.2, -0.35), (1.2, 1.2, 0.6), rot(-0.95, 0.0, 0.35), 10, {100: 2, 101: 3}, 5),
+    "bunny": (bunny, (-1.45, -0.85, -0.95), (1.45, 0.85, 1.80), rot(-1.35, 0.0, -0.55), 12,
+              {1: 1, 4: 0, 7: 3, 10: 2}, 2),
+}
+PATCH_KIND = {0: "dome", 1: "saddle", 2: "cylinder", 3: "ridge"}
+
+
+def hero_figure():
+    """Hero: a few heterogeneous observations (three 3D objects and a functional signal) float above
+    a curved latent manifold; each lands on its own point. Shared structure = density contours
+    around the population mean; the target (gear) is reached by a geodesic from the mean, with an
+    uncertainty halo for individualized inference."""
+    W, H = 960, 600
+    RS = 2
+    body = [f'<rect width="{W}" height="{H}" fill="#fff"/>']
+
+    def mz(u, t):
+        return 0.45 * np.sin(2.0 * u + 0.7) - 0.30 * t * t + 0.12 * u * t
+
+    def mp(u, t):        # (u, t) in [-1, 1]^2 -> screen
+        return 480 + 340 * u + 52 * t, 462 + 78 * t - 84 * mz(u, t)
+
+    def poly(pts):
+        return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+    # manifold sheet
+    ss = np.linspace(-1, 1, 61)
+    outline = ([mp(u, -1) for u in ss] + [mp(1, t) for t in ss] +
+               [mp(u, 1) for u in ss[::-1]] + [mp(-1, t) for t in ss[::-1]])
+    body.append(f'<polygon points="{poly(outline)}" fill="url(#mfill)" stroke="{DEEP_SLATE}" '
+                f'stroke-opacity="0.5" stroke-width="1.4"/>')
+    for g in np.linspace(-1, 1, 17)[1:-1]:
+        body.append(f'<polyline points="{poly([mp(g, t) for t in ss])}" fill="none" stroke="{DEEP_SLATE}" '
+                    f'stroke-opacity="0.13" stroke-width="1"/>')
+    for g in np.linspace(-1, 1, 9)[1:-1]:
+        body.append(f'<polyline points="{poly([mp(u, g) for u in ss])}" fill="none" stroke="{DEEP_SLATE}" '
+                    f'stroke-opacity="0.13" stroke-width="1"/>')
+
+    # shared structure: density contours around the population mean
+    mean = (-0.08, 0.22)
+    ang = np.linspace(0, 2 * np.pi, 90)
+    for k, (ru, rt) in enumerate(((0.80, 0.62), (0.56, 0.44), (0.32, 0.26))):
+        ring = [mp(mean[0] + ru * math.cos(q), mean[1] + rt * math.sin(q)) for q in ang]
+        body.append(f'<polygon points="{poly(ring)}" fill="{MIST}" fill-opacity="{0.07 + 0.05 * k:.2f}" '
+                    f'stroke="{MIST}" stroke-opacity="0.7" stroke-width="1.2"/>')
+
+    # observations: object slots (x, y, w, h) and their manifold coordinates
+    obs = {
+        "tooth": ((40, 128, 190, 168), (-0.72, 0.20)),
+        "signal": ((262, 44, 170, 104), (-0.30, -0.48)),
+        "gear": ((480, 18, 236, 166), (0.30, -0.30)),      # target
+        "bunny": ((742, 112, 200, 172), (0.74, 0.30)),
+    }
+    target = "gear"
+
+    # leader lines first (behind objects and points)
+    for name, ((x, y, w, h), (u, t)) in obs.items():
+        px, py = mp(u, t)
+        col, op, sw = (WINE, 0.9, 1.8) if name == target else (DEEP_SLATE, 0.55, 1.3)
+        body.append(f'<path d="M{x + w / 2:.1f},{y + h - 6:.1f} L{px:.1f},{py - 10:.1f}" stroke="{col}" '
+                    f'stroke-opacity="{op}" stroke-width="{sw}" stroke-dasharray="5 5" fill="none"/>')
+
+    # geodesic from the population mean to the target, and the target's uncertainty halo
+    tu, tt = obs[target][1]
+    geo = [mp(mean[0] + (tu - mean[0]) * a, mean[1] + (tt - mean[1]) * a) for a in np.linspace(0, 1, 40)]
+    tx, ty = mp(tu, tt)
+    body.append(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="46" ry="24" fill="url(#halo)"/>')
+    halo = [mp(tu + 0.13 * math.cos(q), tt + 0.17 * math.sin(q)) for q in ang]
+    body.append(f'<polygon points="{poly(halo)}" fill="none" stroke="{DUSTY_ROSE}" stroke-width="1.6" '
+                f'stroke-dasharray="6 4"/>')
+    body.append(f'<polyline points="{poly(geo)}" fill="none" stroke="{WINE}" stroke-width="3" '
+                f'stroke-linecap="round"/>')
+
+    # points
+    mx, my = mp(*mean)
+    body.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="8" fill="#fff" stroke="{BURGUNDY}" stroke-width="2.4"/>'
+                f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="2.6" fill="{BURGUNDY}"/>')
+    for name, (_, (u, t)) in obs.items():
+        px, py = mp(u, t)
+        if name == target:
+            body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="10" fill="{WINE}" stroke="#fff" stroke-width="3"/>')
+        else:
+            body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="7.5" fill="{DEEP_SLATE}" stroke="#fff" stroke-width="2.4"/>')
+
+    # objects (only the target carries coloured patches)
+    for name in ("tooth", "gear", "bunny"):
+        (x, y, w, h), _ = obs[name]
+        sdf, lo, hi, R, k, col, seed = OBJECTS[name]
+        col = {100: 3, 101: 1} if name == target else {}
+        im = object_render(sdf, lo, hi, R, w * RS, h * RS, k, col, seed, n=150 if sdf is gear else 110)
+        body.append(embed(im, x, y, w, h))
+
+    # functional observation: a small signal panel (a family of curves, one observed profile)
+    (x, y, w, h), _ = obs["signal"]
+    body.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#FBF9F6" stroke="{PALE_BLUE}" '
+                f'stroke-width="1.5"/>')
+    tt_ = np.linspace(0, 1, 80)
+    rng = np.random.default_rng(5)
+    def prof(a1, a2, ph, sh):
+        return (a1 * np.exp(-((tt_ - 0.30 - sh) / 0.13) ** 2) - 0.55 * a2 * np.exp(-((tt_ - 0.66 + sh) / 0.10) ** 2)
+                + 0.18 * np.sin(2 * np.pi * 2.0 * tt_ + ph))
+    X = lambda a: x + 14 + (w - 28) * a
+    Y = lambda b: y + h * 0.56 - 34 * b
+    for j in range(6):
+        yy = prof(rng.uniform(0.6, 1.1), rng.uniform(0.6, 1.2), rng.uniform(-1, 1), rng.uniform(-0.05, 0.05))
+        body.append(f'<polyline points="{poly([(X(a), Y(b)) for a, b in zip(tt_, yy)])}" fill="none" '
+                    f'stroke="{MIST}" stroke-opacity="0.8" stroke-width="1.2"/>')
+    yy = prof(1.05, 1.0, 0.3, 0.02)
+    body.append(f'<polyline points="{poly([(X(a), Y(b)) for a, b in zip(tt_, yy)])}" fill="none" '
+                f'stroke="{DEEP_SLATE}" stroke-width="2.6" stroke-linecap="round"/>')
+
+    body.insert(0, '<defs><linearGradient id="mfill" x1="0" y1="0" x2="0" y2="1">'
+                   f'<stop offset="0" stop-color="{PALE_BLUE}" stop-opacity="0.45"/>'
+                   f'<stop offset="1" stop-color="{CREAM}" stop-opacity="0.40"/></linearGradient>'
+                   f'<radialGradient id="halo"><stop offset="0" stop-color="{SOFT_ROSE}" stop-opacity="0.55"/>'
+                   f'<stop offset="1" stop-color="{SOFT_ROSE}" stop-opacity="0"/></radialGradient></defs>')
+    title = "Heterogeneous observations on a shared latent shape manifold"
+    desc = ("A molar tooth, a functional signal, a gear and a bunny float above a curved latent manifold, "
+            "each linked to its own point. Contours around the population mean show shared structure; a "
+            "path from the mean leads to the highlighted target (the gear), surrounded by an uncertainty "
+            "region for individualized inference.")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">\n'
+            f'<title id="t">{title}</title>\n<desc id="d">{desc}</desc>\n' + "\n".join(body) + "\n</svg>\n")
+
+
+def main():
+    import sys
+    which = sys.argv[1:] or ["hero", "theme"]
+    for name, fn, fname in (("hero", hero_figure, "hero-shape-manifold.svg"),
+                            ("theme", theme_figure, "theme-geometry.svg")):
+        if name in which:
+            path = os.path.join(DIR, fname)
+            with open(path, "w") as fh:
+                fh.write(fn())
+            print(f"{path}: {os.path.getsize(path) / 1024:.0f} KB")
 
 
 if __name__ == "__main__":
