@@ -70,19 +70,8 @@ Palette: burgundy & mist. Every colour is a semantic token in `:root` at the top
 
 The SVG illustrations use the same palette (`tools/make_illustrations.py`, constants at the top).
 
-## Font experiment (temporary)
+## Fonts
 
-`font_switcher: true` in `_config.yml` shows a panel (bottom-left) that switches between font
-options instantly; the choice is remembered in the browser, and `?font=<id>` selects one directly
-(`current`, `atkinson`, `figtree`, `nunito`, `dm-sans`, `manrope`, `jakarta`, `franklin`,
-`source-pair`, `fraunces`). Options are defined in
-`assets/css/fonts.css`; each only overrides the type tokens (`--sans`, `--font-head`,
-`--font-display`, `--head-weight`, `--body-size`) in `:root`.
-
-**To keep a font permanently**
-
-1. Copy its token values from `assets/css/fonts.css` into `:root` in `assets/css/site.css`.
-2. Change the Google Fonts link in `_includes/head.html` to load only that family.
-3. Remove the experiment: delete `assets/css/fonts.css`, `_includes/font-switcher.html` and
-   `_data/fonts.yml`; remove the `font_switcher` key from `_config.yml`; delete the
-   `{% if site.font_switcher %}…{% endif %}` blocks in `_includes/head.html` and both layouts.
+Headings and lead text: **Source Serif 4**; body and interface text: **Source Sans 3** (both from Google
+Fonts, loaded in `_includes/head.html`). The type tokens are in `:root` in `assets/css/site.css`:
+`--font-head`, `--font-display`, `--sans`, `--head-weight`, `--body-size`.

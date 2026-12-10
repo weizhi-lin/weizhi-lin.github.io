@@ -33,9 +33,3 @@ Alternatively, drop in final artwork (SVG, or PNG/JPG ≥ 1920 px wide, ~16:10) 
 | Card text / alt text | `_data/research.yml` → `themes[0]` (`image`, `alt`) |
 
 Uses the same shape generator as the hero, so revise both together.
-
-## 3. Fonts
-
-Palette chosen: burgundy & mist (applied). Fonts are being compared with the temporary font
-switcher (branch `burgundy-redesign`). After one is chosen, apply it and remove the switcher
-(see README, "Font experiment").

@@ -67,11 +67,11 @@
   --footer-rule: rgba(255, 255, 255, .14);
 
   /* type: --font-head for headings, --font-display for lead/quote text */
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-head: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-head: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-display: var(--font-head);
-  --head-weight: 500;
-  --body-size: 17px;
+  --head-weight: 600;
+  --body-size: 18px;   /* Source Sans 3 has a small x-height */
 
   --radius: 12px;
   --radius-sm: 8px;
