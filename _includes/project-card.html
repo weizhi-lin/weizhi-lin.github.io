@@ -18,7 +18,7 @@
 <article class="project">
   <div class="project__media">
     {%- assign thumb = p.image | replace: "/assets/img/web/", "/assets/img/web/thumb/" %}
-    <img src="{{ p.image | relative_url }}"{% if p.image contains "/assets/img/web/" %} srcset="{{ thumb | relative_url }} 640w, {{ p.image | relative_url }} 1400w" sizes="(max-width: 880px) 92vw, 540px"{% endif %} alt="{{ p.alt | escape }}" loading="lazy" decoding="async">
+    <img src="{{ p.image | relative_url }}"{% if p.image contains "/assets/img/web/" %} srcset="{{ thumb | relative_url }} 640w, {{ p.image | relative_url }} 1400w" sizes="(max-width: 880px) 92vw, 520px"{% endif %} alt="{{ p.alt | escape }}" loading="lazy" decoding="async">
   </div>
   <div class="project__body">
     <div class="project__meta"><span class="chip chip--published">Published</span>{% if theme %}<span class="chip">{{ theme.title }}</span>{% endif %}</div>

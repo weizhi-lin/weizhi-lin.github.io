@@ -1,4 +1,4 @@
-"""Theme 1 illustration: heterogeneous 3D objects -> patch primitives -> deviation functions.
+"""Theme 1 illustration: heterogeneous 3D objects -> surface patches -> latent shape manifold.
 
 Writes assets/img/illustrations/theme-geometry.svg (vector layout with embedded WebP renders).
 Needs numpy, Pillow and scikit-image (marching cubes):  pip install numpy pillow scikit-image
@@ -21,7 +21,6 @@ OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "img", "illustrati
 
 BURGUNDY, WINE, DUSTY_ROSE, SOFT_ROSE = "#351018", "#6D1E21", "#A65D63", "#D4A0A2"
 DEEP_SLATE, MIST, PALE_BLUE, CREAM = "#526B7C", "#90A1B2", "#C2CFD8", "#E1D5C5"
-MUTED = "#66585A"
 CLUSTER = [DEEP_SLATE, WINE, MIST, SOFT_ROSE]     # one colour per primitive cluster
 SS = 3                                             # supersampling for the renders
 
@@ -201,33 +200,30 @@ def object_render(sdf, lo, hi, R, W, H, k, coloured, seed, n=96):
     return render(v, fc, nrm, vcol, R, W, H, patch=lab, edge="#3F5363")
 
 
-def deviation_render(seed, W, H):
-    rng = np.random.default_rng(seed)
-    u = np.linspace(-1, 1, 46)
+def patch_render(kind, colour, W, H):
+    """A single extracted surface patch: an irregular piece of a curved surface."""
+    u = np.linspace(-1, 1, 41)
     U, V = np.meshgrid(u, u, indexing="ij")
-    Zf = np.zeros_like(U)
-    for _ in range(5):
-        cx, cy = rng.uniform(-0.65, 0.65, 2)
-        Zf += rng.choice([-1, 1]) * rng.uniform(0.5, 1.0) * np.exp(-((U - cx) ** 2 + (V - cy) ** 2) / 0.12)
-    Zf /= np.abs(Zf).max()
-    mask = np.ones_like(U, bool)       # square parameter domain of the patch
-    v = np.stack([U, V, 0.55 * Zf], -1).reshape(-1, 3)
+    Zf = {"dome": 0.55 * (1 - 0.55 * (U ** 2 + V ** 2)),
+          "saddle": 0.40 * (U ** 2 - V ** 2),
+          "cylinder": 0.55 * np.sqrt(np.clip(1.3 - U ** 2, 0, None)),
+          "ridge": 0.35 * np.exp(-(U - 0.35 * V) ** 2 / 0.25) + 0.12 * V}[kind]
+    th = np.arctan2(V, U)
+    rad = 0.95 + 0.07 * np.sin(3 * th + len(kind)) + 0.04 * np.cos(5 * th)
+    mask = np.sqrt(U ** 2 + V ** 2) <= rad          # irregular patch boundary
+    v = np.stack([U, V, Zf], -1).reshape(-1, 3)
     idx = np.arange(U.size).reshape(U.shape)
     fc = []
-    for i in range(45):
-        for j in range(45):
+    for i in range(40):
+        for j in range(40):
             if mask[i:i + 2, j:j + 2].all():
                 a, b, c, d = idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]
                 fc += [(a, b, c), (a, c, d)]
     fc = np.array(fc)
-    # normals from the height field
-    gz_u, gz_v = np.gradient(0.55 * Zf, u, u)
+    gz_u, gz_v = np.gradient(Zf, u, u)
     nrm = np.stack([-gz_u, -gz_v, np.ones_like(Zf)], -1).reshape(-1, 3)
-    zf = Zf.reshape(-1)
-    lo_c, mid, hi_c = rgb(DEEP_SLATE), np.array([236, 232, 230.0]), rgb(WINE)
-    t = np.clip(zf, -1, 1)[:, None]
-    vcol = np.where(t > 0, mid * (1 - t) + hi_c * t, mid * (1 + t) + lo_c * (-t))
-    return render(v, fc, nrm, vcol, rot(-0.95, 0.0, 0.62), W, H, pad=0.03, gloss=0.15)
+    vcol = np.tile(rgb(colour) * 0.75 + rgb("#DDE3E8") * 0.25, (len(v), 1))
+    return render(v, fc, nrm, vcol, rot(-0.80, 0.0, 0.6), W, H, pad=0.04, gloss=0.30, patch=np.zeros(len(v), int), edge="#3F5363")
 
 
 def embed(img, x, y, w, h):
@@ -255,31 +251,34 @@ def main():
     RS = 2   # raster scale relative to the viewBox (crisp on high-density screens)
     body = [f'<rect width="{W}" height="{H}" fill="#fff"/>']
 
-    # column titles
-    for x, label in ((80, "Heterogeneous objects"), (258, "Latent shape manifold"), (408, "Deviation functions")):
-        body.append(f'<text x="{x}" y="22" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
-                    f'font-size="12" font-weight="600" fill="{MUTED}">{label}</text>')
-
     # 1. objects (healthcare / mechanical / freeform), patches coloured by cluster
     objs = [
         (tooth, (-1.25, -1.1, -1.75), (1.25, 1.1, 1.25), rot(-1.25, 0.0, 0.45), 9, {1: 0, 4: 1, 6: 2}, 3),
         (gear, (-1.2, -1.2, -0.35), (1.2, 1.2, 0.6), rot(-0.95, 0.0, 0.35), 10, {2: 0, 5: 3, 8: 2}, 5),
         (bunny, (-1.45, -0.85, -0.95), (1.45, 0.85, 1.80), rot(-1.35, 0.0, -0.55), 12, {1: 1, 4: 0, 7: 3, 10: 2}, 2),
     ]
-    slots = [(18, 34, 124, 80), (14, 120, 132, 82), (16, 206, 128, 88)]
+    slots = [(18, 16, 124, 86), (12, 108, 134, 86), (14, 198, 130, 94)]
     for (sdf, lo, hi, R, k, col, seed), (x, y, w, h) in zip(objs, slots):
         im = object_render(sdf, lo, hi, R, w * RS, h * RS, k, col, seed, n=140 if sdf is gear else 96)
         body.append(embed(im, x, y, w, h))
 
     # arrow: objects -> primitive space
-    body.append(arrow(152, 162, 28, DUSTY_ROSE, 1, 11))
+    body.append(arrow(148, 158, 28, DUSTY_ROSE, 1, 11))
 
-    # 2. latent manifold: a curved sheet; patch primitives form clusters on it
+    # 2. extracted surface patches, one per primitive cluster (same colours), stacked so that
+    #    their links to the manifold do not cross
+    order = [1, 0, 3, 2]                        # cluster index for each row, top to bottom
+    kinds = {0: "dome", 1: "saddle", 2: "cylinder", 3: "ridge"}
+    pslots = [(192, 22 + 64 * r) for r in range(4)]
+    for (x, y), ci in zip(pslots, order):
+        body.append(embed(patch_render(kinds[ci], CLUSTER[ci], 76 * RS, 58 * RS), x, y, 76, 58))
+
+    # 3. latent manifold: a curved sheet; patch primitives form clusters on it
     def mz(u, t):
         return 0.42 * np.sin(1.9 * u + 0.3) - 0.30 * t * t + 0.12 * u * t
 
     def mp(u, t):        # (u, t) in [-1, 1]^2 -> screen
-        return 260 + 52 * u + 14 * t, 168 + 52 * t - 56 * mz(u, t)
+        return 405 + 56 * u + 14 * t, 162 + 64 * t - 58 * mz(u, t)
 
     def poly(pts):
         return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
@@ -304,33 +303,24 @@ def main():
             if (du / 0.33) ** 2 + (dt / 0.27) ** 2 < 1:
                 x, y = mp(cu + du, ct + dt)
                 body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2" fill="{c}" fill-opacity="0.9"/>')
-    hi_pts = [mp(0.60, -0.45), mp(0.62, 0.58)]
-    for x, y in hi_pts:
-        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{BURGUNDY}" stroke="#fff" stroke-width="1.5"/>')
 
-    # encode / decode arrows
-    body.append(arrow(330, 150, 22, DUSTY_ROSE, 1, 9))
-    body.append(arrow(330, 175, 22, DUSTY_ROSE, -1, 9))
+    # each extracted patch maps to a point in its cluster
+    for (x, y), ci in zip(pslots, order):
+        cu, ct = cen[ci]
+        tx, ty = mp(cu - 0.05, ct + 0.02)
+        sx, sy = x + 78, y + 29
+        body.append(f'<path d="M{sx},{sy} C {sx + 34},{sy} {tx - 30},{ty:.1f} {tx - 5:.1f},{ty:.1f}" fill="none" '
+                    f'stroke="{BURGUNDY}" stroke-opacity="0.75" stroke-width="1" stroke-dasharray="3 3"/>')
+        body.append(f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="4.5" fill="{BURGUNDY}" stroke="#fff" stroke-width="1.4"/>')
 
-    # 3. deviation functions on two patches, linked to the highlighted primitives
-    for (x, y), seed, (hx, hy) in (((356, 44), 11, hi_pts[0]), ((356, 176), 4, hi_pts[1])):
-        im = deviation_render(seed, 104 * RS, 92 * RS)
-        body.append(embed(im, x, y, 104, 92))
-        body.append(f'<rect x="{x + 108}" y="{y + 18}" width="5" height="56" rx="2.5" fill="url(#cbar)"/>')
-        body.append(f'<path d="M{hx + 6},{hy} C {hx + 30},{hy} {x - 4},{y + 46} {x + 10},{y + 46}" fill="none" '
-                    f'stroke="{BURGUNDY}" stroke-width="1" stroke-dasharray="3 3"/>')
-
-    body.insert(0, '<defs><linearGradient id="cbar" x1="0" y1="1" x2="0" y2="0">'
-                   f'<stop offset="0" stop-color="{DEEP_SLATE}"/><stop offset=".5" stop-color="#F8F6F4"/>'
-                   f'<stop offset="1" stop-color="{WINE}"/></linearGradient>'
-                   '<linearGradient id="mfill" x1="0" y1="0" x2="0" y2="1">'
+    body.insert(0, '<defs><linearGradient id="mfill" x1="0" y1="0" x2="0" y2="1">'
                    f'<stop offset="0" stop-color="{PALE_BLUE}" stop-opacity="0.45"/>'
                    f'<stop offset="1" stop-color="{CREAM}" stop-opacity="0.35"/></linearGradient></defs>')
 
-    title = "From heterogeneous 3D objects to patch primitives and deviation functions"
-    desc = ("A molar tooth, a spur gear and a bunny, each divided into surface patches. Coloured patches "
-            "are mapped to a curved latent manifold, where they form four clusters of primitives; two "
-            "highlighted primitives are linked to deviation functions defined on their patches.")
+    title = "From heterogeneous 3D objects to surface patches on a latent shape manifold"
+    desc = ("A molar tooth, a spur gear and a bunny, each divided into surface patches. Four extracted "
+            "patches, coloured like the patches on the objects, are mapped to clusters of primitives on a "
+            "curved latent manifold.")
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">\n'
            f'<title id="t">{title}</title>\n<desc id="d">{desc}</desc>\n' + "\n".join(body) + "\n</svg>\n")
     with open(OUT, "w") as fh:

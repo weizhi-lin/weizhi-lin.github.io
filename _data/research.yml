@@ -6,7 +6,7 @@ themes:
     number: "01"
     title: "Geometric Representation and Spatial Modeling"
     image: "/assets/img/illustrations/theme-geometry.svg"
-    alt: "A molar tooth, a gear and a bunny divided into surface patches; the patches map to clusters on a curved latent manifold, and two of them are linked to deviation functions defined on their patches."
+    alt: "A molar tooth, a gear and a bunny divided into surface patches; four extracted patches, coloured to match, map to clusters on a curved latent shape manifold."
     summary: >-
       Domain-informed and manifold-based representations that preserve surface geometry, spatial
       structure, and variation across heterogeneous objects.
