@@ -6,7 +6,7 @@ themes:
     number: "01"
     title: "Geometric Representation and Spatial Modeling"
     image: "/assets/img/illustrations/theme-geometry.svg"
-    alt: "A surface mesh divided into patches, with one patch mapped to a flat parameter domain carrying a spatial field."
+    alt: "Three different parametric shapes divided into surface patches; the patches form clusters of primitives in a shared space, linked to deviation functions defined on the patches."
     summary: >-
       Domain-informed and manifold-based representations that preserve surface geometry, spatial
       structure, and variation across heterogeneous objects.

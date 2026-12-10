@@ -21,15 +21,9 @@ Where to change it:
 Alternatively, drop in final artwork (SVG, or PNG/JPG ≥ 1920 px wide, ~16:10) and point
 `hero_image` at it.
 
-## 2. Theme 1 illustration (Geometric Representation and Spatial Modeling card)
+## 2. Theme 1 illustration — done
 
-**Feedback (Dec 2026):** the shape is odd, and the flattened "spatial field" panel
-(reads like a covariance matrix) is unclear. Use a different visualization.
-
-| What | Where |
-|---|---|
-| Drawing code | `tools/make_illustrations.py` → `theme_geometry()` (shape: `render_object(OBJECTS[1], …)`; flattened field: the `gx, gy, gs` grid loop) |
-| Output file | `assets/img/illustrations/theme-geometry.svg` |
-| Card text / alt text | `_data/research.yml` → `themes[0]` (`image`, `alt`) |
-
-Uses the same shape generator as the hero, so revise both together.
+Redrawn after the proposal figure: three generic parametric shapes (rounded block, wavy ring,
+freeform sheet) with surface patches -> clusters of patch primitives -> deviation functions.
+Code: `theme_geometry()`, `grid_surface()` and `render_grid()` in `tools/make_illustrations.py`.
+The hero can reuse `grid_surface()` to replace its anatomical-looking shapes.

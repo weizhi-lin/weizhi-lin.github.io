@@ -296,44 +296,159 @@ def hero():
 # --------------------------------------------------------------------------
 # Theme 1: geometric representation & spatial modeling
 # --------------------------------------------------------------------------
+# Generic parametric surfaces for Theme 1 (engineered / freeform shapes, not anatomy)
+def grid_surface(kind, nu, nv):
+    if kind == "box":       # superellipsoid: a rounded block with a domed top
+        u = np.linspace(-np.pi, np.pi, nu + 1)
+        v = np.linspace(-np.pi / 2, np.pi / 2, nv + 1)
+        U, V = np.meshgrid(u, v, indexing="ij")
+        e = 0.28
+        sp = lambda t: np.sign(t) * np.abs(t) ** e
+        x = 1.15 * sp(np.cos(V)) * sp(np.cos(U))
+        y = 0.95 * sp(np.cos(V)) * sp(np.sin(U))
+        z = 0.62 * sp(np.sin(V))
+        z = z + 0.38 * np.clip(np.sin(V), 0, None) * np.exp(-(x ** 2 + y ** 2) / 0.45)
+        return np.stack([x, y, z], -1), True
+    if kind == "torus":     # wavy ring (bracket / gasket-like part)
+        u = np.linspace(0, 2 * np.pi, nu + 1)
+        v = np.linspace(0, 2 * np.pi, nv + 1)
+        U, V = np.meshgrid(u, v, indexing="ij")
+        Rm = 1.0 + 0.10 * np.cos(3 * U)
+        r = 0.38 + 0.06 * np.sin(2 * U)
+        x = (Rm + r * np.cos(V)) * np.cos(U)
+        y = (Rm + r * np.cos(V)) * np.sin(U)
+        z = r * np.sin(V) + 0.12 * np.sin(2 * U)
+        return np.stack([x, y, z], -1), True
+    if kind == "sheet":     # freeform open surface (blade / panel)
+        u = np.linspace(-1, 1, nu + 1)
+        v = np.linspace(-1, 1, nv + 1)
+        U, V = np.meshgrid(u, v, indexing="ij")
+        x = 1.35 * U
+        y = 0.75 * V + 0.12 * np.sin(2.2 * U)
+        z = 0.30 * np.sin(2.4 * U + 0.6) * np.cos(1.3 * V) + 0.22 * V ** 2 - 0.15 * U * V
+        return np.stack([x, y, z], -1), False
+    raise ValueError(kind)
+
+
+def render_grid(P, closed, cx, cy, scale, R, fill_fn, mesh_stroke="rgba(53,16,24,0.12)"):
+    """Shaded quad mesh from a (nu+1, nv+1, 3) grid. fill_fn(i, j, k) -> colour."""
+    light = np.array([-0.45, -0.55, 0.70]); light /= np.linalg.norm(light)
+    h = (light + np.array([0, 0, 1])); h /= np.linalg.norm(h)
+    nu, nv = P.shape[0] - 1, P.shape[1] - 1
+    faces = []
+    for i in range(nu):
+        for j in range(nv):
+            q = np.array([P[i, j], P[i + 1, j], P[i + 1, j + 1], P[i, j + 1]]) @ R.T
+            n = np.cross(q[1] - q[0], q[3] - q[0]); nn = np.linalg.norm(n)
+            if nn < 1e-12:
+                continue
+            n /= nn
+            if n[2] <= 0:
+                if closed:
+                    continue
+                n = -n          # open sheet: show both sides
+            lam = max(0.0, float(n @ light)); spec = max(0.0, float(n @ h)) ** 24
+            faces.append((q[:, 2].mean(), q, min(1.0, 0.32 + 0.68 * lam + 0.3 * spec), i, j))
+    faces.sort(key=lambda t: t[0])
+    out = []
+    for _, q, k, i, j in faces:
+        d = "M" + " L".join(f"{f(cx + scale * a[0])},{f(cy - scale * a[1])}" for a in q) + "Z"
+        out.append(f'<path d="{d}" fill="{fill_fn(i, j, k)}" stroke="{mesh_stroke}" stroke-width="0.3"/>')
+    return out
+
+
 def theme_geometry():
+    """Heterogeneous shapes -> patch primitives in a shared space -> deviation functions."""
     w, h = 480, 300
+    rng = np.random.default_rng(7)
     body = [f'<rect width="{w}" height="{h}" fill="#fff"/>']
+    base = mix(PALE_BLUE, "#ffffff", 0.15)
 
-    hl = 7  # highlighted patch
+    def patchy(patches, col):
+        def fn(i, j, k):
+            return shade(col if (i // 4, j // 3) in patches else base, k)
+        return fn
 
-    def fill(p, k):
-        if p == hl:
-            return shade(TEAL, k)
-        return gray_fill(p, k)
+    # 1. heterogeneous objects, each decomposed into surface patches
+    P, c = grid_surface("box", 32, 18)
+    body += render_grid(P, c, 70, 62, 34, rot(-1.0, 0.0, 0.6), patchy({(1, 3), (3, 2), (6, 2), (5, 4)}, mix(MIST, DEEP_SLATE, 0.45)))
+    P, c = grid_surface("torus", 40, 14)
+    body += render_grid(P, c, 62, 150, 33, rot(-1.05, 0.15, 0.3), patchy({(1, 1), (4, 2), (7, 0), (9, 3)}, mix(MIST, DEEP_SLATE, 0.45)))
+    P, c = grid_surface("sheet", 24, 14)
+    body += render_grid(P, c, 70, 238, 38, rot(-0.95, 0.25, -0.35), patchy({(1, 1), (3, 2), (5, 3)}, mix(MIST, DEEP_SLATE, 0.45)))
+    body.append(f'<text x="70" y="292" font-family="sans-serif" font-size="15" fill="{DEEP_SLATE}" '
+                f'text-anchor="middle">&#8943; &#8734;</text>')
 
-    body += render_object(OBJECTS[1], 138, 150, 96, rot(-1.05, 0.2, 0.9), fill, "#3F5363", 0.9)
-    # arrow
-    body.append(f'<path d="M262,150 L316,150" stroke="{SLATE}" stroke-width="1.6" fill="none"/>'
-                f'<path d="M316,150 l-8,-5 v10z" fill="{SLATE}"/>')
-    # flattened patch with a spatial field (diverging teal -> white -> coral)
-    gx, gy, gs = 326, 78, 116
-    n = 18
-    for i in range(n):
-        for j in range(n):
-            def P(a, b):
-                x = gx + a * gs + 6 * math.sin(3.1 * b) * a * (1 - a)
-                y = gy + b * gs + 8 * math.sin(2.7 * a) * b * (1 - b) + 10 * (a - 0.5) ** 2
-                return x, y
-            a0, a1, b0, b1 = i / n, (i + 1) / n, j / n, (j + 1) / n
-            am, bm = (a0 + a1) / 2, (b0 + b1) / 2
-            val = 0.95 * math.exp(-((am - 0.68) ** 2 + (bm - 0.35) ** 2) / 0.05) - 0.85 * math.exp(-((am - 0.28) ** 2 + (bm - 0.70) ** 2) / 0.06)
-            col = mix("#ffffff", DUSTY_ROSE, val) if val > 0 else mix("#ffffff", DEEP_SLATE, -val * 0.9)
-            pts = [P(a0, b0), P(a1, b0), P(a1, b1), P(a0, b1)]
-            body.append('<path d="M' + " L".join(f"{f(x)},{f(y)}" for x, y in pts) +
-                        f'Z" fill="{col}" stroke="{SLATE}" stroke-opacity="0.16" stroke-width="0.4"/>')
-    body.append(f'<rect x="{gx}" y="{gy + gs + 26}" width="{gs}" height="7" rx="3.5" fill="url(#cb)"/>')
-    body.insert(0, f'<defs><linearGradient id="cb"><stop offset="0" stop-color="{DEEP_SLATE}"/>'
+    # arrow: objects -> primitive space
+    body.append(f'<path d="M136,150 h22 v-9 l16,15 l-16,15 v-9 h-22z" fill="{DUSTY_ROSE}" opacity="0.85"/>')
+
+    # 2. shared primitive space: clusters of patch primitives
+    clusters = [((222, 92), DEEP_SLATE, 26, 19), ((286, 100), WINE, 24, 20),
+                ((222, 196), MIST, 25, 21), ((288, 206), SOFT_ROSE, 23, 19)]
+    pts_of = []
+    for (mx, my), col, rx, ry in clusters:
+        body.append(f'<ellipse cx="{mx}" cy="{my}" rx="{rx + 6}" ry="{ry + 6}" fill="none" '
+                    f'stroke="{col}" stroke-width="1.3"/>')
+        pts = rng.normal(0, 1, (34, 2)) * [rx * 0.42, ry * 0.42] + [mx, my]
+        pts_of.append(pts)
+        for x, y in pts:
+            body.append(f'<circle cx="{f(x)}" cy="{f(y)}" r="1.9" fill="{col}" fill-opacity="0.85"/>')
+    # highlighted primitives (main contribution)
+    hi = [(clusters[2][0][0] + 4, clusters[2][0][1] - 2), (clusters[3][0][0] - 2, clusters[3][0][1] + 4)]
+    for x, y in hi:
+        body.append(f'<circle cx="{x}" cy="{y}" r="4.6" fill="{WINE}" stroke="#fff" stroke-width="1.4"/>')
+
+    # small extracted patches mapped to their primitive
+    def tiny_patch(cx, cy, seed):
+        r2 = np.random.default_rng(seed)
+        a, b2 = r2.uniform(-0.5, 0.5, 2)
+        u = np.linspace(-1, 1, 9); U, V = np.meshgrid(u, u, indexing="ij")
+        Z = 0.35 * np.sin(1.8 * U + a) * np.cos(1.5 * V + b2) + 0.2 * U * V
+        Pp = np.stack([U, V, Z], -1)
+        return render_grid(Pp, False, cx, cy, 11, rot(-1.0, 0.3, 0.5),
+                           lambda i, j, k: shade(mix(PALE_BLUE, DEEP_SLATE, 0.35), k), "rgba(53,16,24,0.18)")
+    body += tiny_patch(196, 262, 3)
+    body.append(f'<path d="M205,252 L{hi[0][0] - 3},{hi[0][1] + 6}" stroke="{BURGUNDY}" stroke-width="1" '
+                f'stroke-dasharray="3 3" fill="none"/>')
+    body += tiny_patch(318, 155, 5)
+    body.append(f'<path d="M314,167 L{hi[1][0] + 4},{hi[1][1] - 6}" stroke="{BURGUNDY}" stroke-width="1" '
+                f'stroke-dasharray="3 3" fill="none"/>')
+
+    # encode / decode arrows
+    body.append(f'<path d="M336,142 h24 v-6 l12,9 l-12,9 v-6 h-24z" fill="{DUSTY_ROSE}" opacity="0.85"/>'
+                f'<path d="M372,170 h-24 v-6 l-12,9 l12,9 v-6 h24z" fill="{DUSTY_ROSE}" opacity="0.85"/>')
+
+    # 3. deviation functions on patches (diverging slate - white - rose)
+    def deviation_plot(ox, oy, seed, sc=30):
+        r2 = np.random.default_rng(seed)
+        u = np.linspace(-1, 1, 21); U, V = np.meshgrid(u, u, indexing="ij")
+        Z = np.zeros_like(U)
+        for _ in range(4):
+            cxx, cyy = r2.uniform(-0.7, 0.7, 2); amp = r2.choice([-1, 1]) * r2.uniform(0.5, 1.0)
+            Z += amp * np.exp(-((U - cxx) ** 2 + (V - cyy) ** 2) / 0.18)
+        Z /= np.abs(Z).max()
+        Pd = np.stack([U, V, 0.75 * Z], -1)
+        def col(i, j, k):
+            z = Z[i:i + 2, j:j + 2].mean()
+            c0 = mix("#ffffff", DUSTY_ROSE, min(1, z * 1.1)) if z > 0 else mix("#ffffff", DEEP_SLATE, min(1, -z * 1.1))
+            return mix(c0, BURGUNDY, (1 - k) * 0.10)
+        out = render_grid(Pd, False, ox, oy, sc, rot(-0.95, 0.0, 0.62), col, "rgba(53,16,24,0.10)")
+        out.append(f'<rect x="{ox + sc * 1.55}" y="{oy - 26}" width="5" height="52" rx="2.5" fill="url(#cbv)"/>')
+        return out
+    body += deviation_plot(412, 84, 2)
+    body += deviation_plot(412, 220, 9)
+    body.append(f'<path d="M{hi[1][0] + 5},{hi[1][1]} C 350,215 365,228 382,224" stroke="{BURGUNDY}" '
+                f'stroke-width="1" stroke-dasharray="3 3" fill="none"/>')
+    body.append(f'<path d="M{clusters[1][0][0] + 12},{clusters[1][0][1] - 14} C 330,70 360,80 382,82" stroke="{BURGUNDY}" '
+                f'stroke-width="1" stroke-dasharray="3 3" fill="none"/>')
+    body.append(f'<circle cx="{clusters[1][0][0] + 12}" cy="{clusters[1][0][1] - 14}" r="4.6" fill="{WINE}" stroke="#fff" stroke-width="1.4"/>')
+    body.insert(0, f'<defs><linearGradient id="cbv" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="{DEEP_SLATE}"/>'
                    f'<stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="{DUSTY_ROSE}"/>'
                    '</linearGradient></defs>')
-    return svg_doc(w, h, body, "Patch-based geometric representation",
-                   "A surface mesh decomposed into patches, with one patch highlighted and mapped "
-                   "to a flattened parameter domain carrying a spatial field.")
+    return svg_doc(w, h, body, "From heterogeneous shapes to patch primitives and deviation functions",
+                   "Three different parametric objects (a rounded block, a wavy ring and a freeform sheet), "
+                   "each decomposed into surface patches; the patches form clusters of primitives in a "
+                   "shared space, and selected primitives are linked to deviation functions defined on the patch.")
 
 
 # --------------------------------------------------------------------------
