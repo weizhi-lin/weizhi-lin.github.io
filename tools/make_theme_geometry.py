@@ -347,11 +347,34 @@ OBJECTS = {   # sdf, bounding box, view rotation, number of patches, {patch: clu
 PATCH_KIND = {0: "dome", 1: "saddle", 2: "cylinder", 3: "ridge"}
 
 
+def field_render(seed, W, H):
+    """A spatial field: a function (colour) defined over a freeform surface."""
+    rng = np.random.default_rng(seed)
+    u = np.linspace(-1, 1, 46)
+    U, V = np.meshgrid(u, u, indexing="ij")
+    Zf = np.zeros_like(U)
+    for _ in range(4):
+        cx, cy = rng.uniform(-0.6, 0.6, 2)
+        Zf += rng.choice([-1, 1]) * rng.uniform(0.6, 1.0) * np.exp(-((U - cx) ** 2 + (V - cy) ** 2) / 0.14)
+    Zf /= np.abs(Zf).max()
+    G = 0.55 * np.sin(1.5 * U + 0.4) * np.cos(0.9 * V) + 0.25 * V ** 2    # freeform base surface
+    Hs = G + 0.10 * Zf                                                     # small relief from the field
+    v = np.stack([U, V, Hs], -1).reshape(-1, 3)
+    idx = np.arange(U.size).reshape(U.shape)
+    fc = np.array([t for i in range(45) for j in range(45) for t in
+                   ((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1]), (idx[i, j], idx[i + 1, j + 1], idx[i, j + 1]))])
+    gu, gv = np.gradient(Hs, u, u)
+    nrm = np.stack([-gu, -gv, np.ones_like(Zf)], -1).reshape(-1, 3)
+    t = np.clip(Zf.reshape(-1), -1, 1)[:, None]
+    mid = np.array([238, 234, 231.0])
+    vcol = np.where(t > 0, mid * (1 - t) + rgb(WINE) * t, mid * (1 + t) + rgb(DEEP_SLATE) * (-t))
+    return render(v, fc, nrm, vcol, rot(-1.0, 0.0, 0.55), W, H, pad=0.03, gloss=0.25)
+
+
 def hero_figure():
-    """Hero: a few heterogeneous observations (three 3D objects and a functional signal) float above
-    a curved latent manifold; each lands on its own point. Shared structure = density contours
-    around the population mean; the target (gear) is reached by a geodesic from the mean, with an
-    uncertainty halo for individualized inference."""
+    """Hero: heterogeneous observations of three kinds (3D shapes, sensing signals and spatial
+    fields) float above a curved latent manifold; each lands on its own point, coloured by kind,
+    so the shared space visibly brings geometric and functional data together."""
     W, H = 960, 600
     RS = 2
     body = [f'<rect width="{W}" height="{H}" fill="#fff"/>']
@@ -360,7 +383,7 @@ def hero_figure():
         return 0.45 * np.sin(2.0 * u + 0.7) - 0.30 * t * t + 0.12 * u * t
 
     def mp(u, t):        # (u, t) in [-1, 1]^2 -> screen
-        return 480 + 340 * u + 52 * t, 462 + 78 * t - 84 * mz(u, t)
+        return 480 + 340 * u + 52 * t, 470 + 78 * t - 80 * mz(u, t)
 
     def poly(pts):
         return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
@@ -378,89 +401,74 @@ def hero_figure():
         body.append(f'<polyline points="{poly([mp(u, g) for u in ss])}" fill="none" stroke="{DEEP_SLATE}" '
                     f'stroke-opacity="0.13" stroke-width="1"/>')
 
-    # shared structure: density contours around the population mean
-    mean = (-0.08, 0.22)
+    # shared structure: density contours on the manifold
+    mean = (0.0, 0.05)
     ang = np.linspace(0, 2 * np.pi, 90)
-    for k, (ru, rt) in enumerate(((0.80, 0.62), (0.56, 0.44), (0.32, 0.26))):
+    for k, (ru, rt) in enumerate(((0.86, 0.66), (0.60, 0.46), (0.34, 0.26))):
         ring = [mp(mean[0] + ru * math.cos(q), mean[1] + rt * math.sin(q)) for q in ang]
-        body.append(f'<polygon points="{poly(ring)}" fill="{MIST}" fill-opacity="{0.07 + 0.05 * k:.2f}" '
-                    f'stroke="{MIST}" stroke-opacity="0.7" stroke-width="1.2"/>')
+        body.append(f'<polygon points="{poly(ring)}" fill="{MIST}" fill-opacity="{0.06 + 0.05 * k:.2f}" '
+                    f'stroke="{MIST}" stroke-opacity="0.65" stroke-width="1.2"/>')
 
-    # observations: object slots (x, y, w, h) and their manifold coordinates
-    obs = {
-        "tooth": ((40, 128, 190, 168), (-0.72, 0.20)),
-        "signal": ((262, 44, 170, 104), (-0.30, -0.48)),
-        "gear": ((480, 18, 236, 166), (0.30, -0.30)),      # target
-        "bunny": ((742, 112, 200, 172), (0.74, 0.30)),
-    }
-    target = "gear"
+    # observations: kind, slot (x, y, w, h), manifold coordinates
+    KIND_COL = {"shape": DEEP_SLATE, "signal": DUSTY_ROSE, "field": WINE}
+    obs = [
+        ("shape", "tooth", (28, 138, 160, 150), (-0.78, 0.18)),
+        ("signal", 1, (196, 34, 150, 96), (-0.46, -0.42)),
+        ("shape", "gear", (330, 160, 190, 128), (-0.10, 0.40)),
+        ("field", 7, (440, 10, 184, 132), (0.16, -0.40)),
+        ("signal", 2, (622, 176, 150, 96), (0.42, 0.22)),
+        ("shape", "bunny", (768, 52, 176, 160), (0.76, -0.12)),
+    ]
 
-    # leader lines first (behind objects and points)
-    for name, ((x, y, w, h), (u, t)) in obs.items():
+    # leader lines, then points
+    for kind, _, (x, y, w, h), (u, t) in obs:
         px, py = mp(u, t)
-        col, op, sw = (WINE, 0.9, 1.8) if name == target else (DEEP_SLATE, 0.55, 1.3)
-        body.append(f'<path d="M{x + w / 2:.1f},{y + h - 6:.1f} L{px:.1f},{py - 10:.1f}" stroke="{col}" '
-                    f'stroke-opacity="{op}" stroke-width="{sw}" stroke-dasharray="5 5" fill="none"/>')
-
-    # geodesic from the population mean to the target, and the target's uncertainty halo
-    tu, tt = obs[target][1]
-    geo = [mp(mean[0] + (tu - mean[0]) * a, mean[1] + (tt - mean[1]) * a) for a in np.linspace(0, 1, 40)]
-    tx, ty = mp(tu, tt)
-    body.append(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="46" ry="24" fill="url(#halo)"/>')
-    halo = [mp(tu + 0.13 * math.cos(q), tt + 0.17 * math.sin(q)) for q in ang]
-    body.append(f'<polygon points="{poly(halo)}" fill="none" stroke="{DUSTY_ROSE}" stroke-width="1.6" '
-                f'stroke-dasharray="6 4"/>')
-    body.append(f'<polyline points="{poly(geo)}" fill="none" stroke="{WINE}" stroke-width="3" '
-                f'stroke-linecap="round"/>')
-
-    # points
-    mx, my = mp(*mean)
-    body.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="8" fill="#fff" stroke="{BURGUNDY}" stroke-width="2.4"/>'
-                f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="2.6" fill="{BURGUNDY}"/>')
-    for name, (_, (u, t)) in obs.items():
+        body.append(f'<path d="M{x + w / 2:.1f},{y + h - 4:.1f} L{px:.1f},{py - 9:.1f}" stroke="{KIND_COL[kind]}" '
+                    f'stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="5 5" fill="none"/>')
+    for kind, _, _, (u, t) in obs:
         px, py = mp(u, t)
-        if name == target:
-            body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="10" fill="{WINE}" stroke="#fff" stroke-width="3"/>')
-        else:
-            body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="7.5" fill="{DEEP_SLATE}" stroke="#fff" stroke-width="2.4"/>')
+        body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="8" fill="{KIND_COL[kind]}" stroke="#fff" stroke-width="2.6"/>')
+    # a few more, unlabelled observations of each kind (small samples)
+    for (u, t), kind in (((-0.55, 0.42), "signal"), ((-0.28, 0.02), "shape"), ((0.30, 0.05), "field"),
+                         ((0.58, -0.38), "shape"), ((0.08, 0.50), "signal")):
+        px, py = mp(u, t)
+        body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="{KIND_COL[kind]}" fill-opacity="0.55" '
+                    f'stroke="#fff" stroke-width="1.6"/>')
 
-    # objects (only the target carries coloured patches)
-    for name in ("tooth", "gear", "bunny"):
-        (x, y, w, h), _ = obs[name]
-        sdf, lo, hi, R, k, col, seed = OBJECTS[name]
-        col = {100: 3, 101: 1} if name == target else {}
-        im = object_render(sdf, lo, hi, R, w * RS, h * RS, k, col, seed, n=150 if sdf is gear else 110)
-        body.append(embed(im, x, y, w, h))
-
-    # functional observation: a small signal panel (a family of curves, one observed profile)
-    (x, y, w, h), _ = obs["signal"]
-    body.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#FBF9F6" stroke="{PALE_BLUE}" '
-                f'stroke-width="1.5"/>')
+    # draw the observations
     tt_ = np.linspace(0, 1, 80)
-    rng = np.random.default_rng(5)
-    def prof(a1, a2, ph, sh):
-        return (a1 * np.exp(-((tt_ - 0.30 - sh) / 0.13) ** 2) - 0.55 * a2 * np.exp(-((tt_ - 0.66 + sh) / 0.10) ** 2)
-                + 0.18 * np.sin(2 * np.pi * 2.0 * tt_ + ph))
-    X = lambda a: x + 14 + (w - 28) * a
-    Y = lambda b: y + h * 0.56 - 34 * b
-    for j in range(6):
-        yy = prof(rng.uniform(0.6, 1.1), rng.uniform(0.6, 1.2), rng.uniform(-1, 1), rng.uniform(-0.05, 0.05))
-        body.append(f'<polyline points="{poly([(X(a), Y(b)) for a, b in zip(tt_, yy)])}" fill="none" '
-                    f'stroke="{MIST}" stroke-opacity="0.8" stroke-width="1.2"/>')
-    yy = prof(1.05, 1.0, 0.3, 0.02)
-    body.append(f'<polyline points="{poly([(X(a), Y(b)) for a, b in zip(tt_, yy)])}" fill="none" '
-                f'stroke="{DEEP_SLATE}" stroke-width="2.6" stroke-linecap="round"/>')
+    for kind, ref, (x, y, w, h), _ in obs:
+        if kind == "shape":
+            sdf, lo, hi, R, k, col, seed = OBJECTS[ref]
+            im = object_render(sdf, lo, hi, R, w * RS, h * RS, k, {}, seed, n=150 if sdf is gear else 110)
+            body.append(embed(im, x, y, w, h))
+        elif kind == "field":
+            body.append(embed(field_render(ref, w * RS, h * RS), x, y, w, h))
+        else:   # a bundle of sensing signals over light axes
+            rng = np.random.default_rng(ref)
+            x0, x1, yb = x + 10, x + w - 6, y + h - 12
+            body.append(f'<path d="M{x0},{y + 6} L{x0},{yb} L{x1},{yb}" fill="none" stroke="{PALE_BLUE}" stroke-width="1.6"/>')
+            base_ph = rng.uniform(0, 2 * np.pi)
+            for j in range(5):
+                a1, ph, sh = rng.uniform(0.7, 1.1), rng.uniform(-0.5, 0.5), rng.uniform(-0.06, 0.06)
+                if ref == 1:   # peak-shaped responses (e.g. a sensor sweep)
+                    yy = (a1 * np.exp(-((tt_ - 0.35 - sh) / 0.14) ** 2)
+                          + 0.22 * np.sin(2 * np.pi * 2.2 * tt_ + base_ph + ph) + 0.45 * tt_)
+                else:          # oscillating, slowly drifting signals (e.g. a monitoring stream)
+                    yy = (0.55 + 0.38 * a1 * np.sin(2 * np.pi * (3.2 + 4 * sh) * tt_ + ph) * np.exp(-1.3 * tt_)
+                          + 0.35 * tt_ ** 2)
+                pts = [(x0 + 6 + (x1 - x0 - 10) * a, yb - 10 - 40 * b) for a, b in zip(tt_, yy)]
+                op, sw = (1.0, 2.4) if j == 0 else (0.45, 1.3)
+                body.append(f'<polyline points="{poly(pts)}" fill="none" stroke="{DUSTY_ROSE}" stroke-opacity="{op}" '
+                            f'stroke-width="{sw}" stroke-linecap="round"/>')
 
     body.insert(0, '<defs><linearGradient id="mfill" x1="0" y1="0" x2="0" y2="1">'
                    f'<stop offset="0" stop-color="{PALE_BLUE}" stop-opacity="0.45"/>'
-                   f'<stop offset="1" stop-color="{CREAM}" stop-opacity="0.40"/></linearGradient>'
-                   f'<radialGradient id="halo"><stop offset="0" stop-color="{SOFT_ROSE}" stop-opacity="0.55"/>'
-                   f'<stop offset="1" stop-color="{SOFT_ROSE}" stop-opacity="0"/></radialGradient></defs>')
-    title = "Heterogeneous observations on a shared latent shape manifold"
-    desc = ("A molar tooth, a functional signal, a gear and a bunny float above a curved latent manifold, "
-            "each linked to its own point. Contours around the population mean show shared structure; a "
-            "path from the mean leads to the highlighted target (the gear), surrounded by an uncertainty "
-            "region for individualized inference.")
+                   f'<stop offset="1" stop-color="{CREAM}" stop-opacity="0.40"/></linearGradient></defs>')
+    title = "Geometric and functional observations on a shared latent manifold"
+    desc = ("Heterogeneous observations float above a curved latent manifold: 3D shapes (a molar tooth, a "
+            "gear and a bunny), bundles of sensing signals, and a spatial field over a surface. Each lands "
+            "on its own point, coloured by data type, inside shared density contours.")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">\n'
             f'<title id="t">{title}</title>\n<desc id="d">{desc}</desc>\n' + "\n".join(body) + "\n</svg>\n")
 

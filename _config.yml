@@ -27,7 +27,7 @@ lang: en
 # To use the final hero artwork, add the file (SVG, or PNG/JPG at least 1920 px wide,
 # ideally 16:10) to assets/img/ and point hero_image at it.
 hero_image: /assets/img/illustrations/hero-shape-manifold.svg
-hero_image_alt: "Conceptual schematic: a molar tooth, a functional signal, a gear and a bunny float above a curved latent shape manifold, each linked to its own point. Contours around the population mean show shared structure, and a path from the mean leads to the highlighted target, the gear, surrounded by an uncertainty region."
+hero_image_alt: "Conceptual schematic: heterogeneous observations float above a curved latent manifold: 3D shapes (a molar tooth, a gear and a bunny), bundles of sensing signals, and a spatial field over a surface. Each lands on its own point, coloured by data type, inside shared density contours."
 
 
 # Student recruitment links (used on the homepage, lab page and footer)
