@@ -131,12 +131,14 @@ def rot(ax, ay, az):
     return Rx @ Ry @ Rz
 
 
-def render(v, fc, nrm, vcol, R, W, H, pad=0.06, patch=None, edge=None, gloss=0.35):
-    """Return an RGBA PIL image (W x H) of the mesh. vcol: per-vertex RGB (0-255)."""
+def render(v, fc, nrm, vcol, R, W, H, pad=0.06, patch=None, edge=None, gloss=0.35, with_proj=False):
+    """Return an RGBA PIL image (W x H) of the mesh. vcol: per-vertex RGB (0-255).
+    with_proj=True also returns proj(P) -> (x, y) image coordinates of 3D points P."""
     W2, H2 = W * SS, H * SS
     p = v @ R.T
     n = nrm @ R.T
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    n[n[:, 2] < 0] *= -1          # two-sided lighting (open sheets)
     mn, mx = p[:, :2].min(0), p[:, :2].max(0)
     s = min(W2 * (1 - 2 * pad) / (mx[0] - mn[0]), H2 * (1 - 2 * pad) / (mx[1] - mn[1]))
     off = np.array([W2, H2]) / 2 - s * (mn + mx) / 2
@@ -189,7 +191,13 @@ def render(v, fc, nrm, vcol, R, W, H, pad=0.06, patch=None, edge=None, gloss=0.3
         e[1:, :] |= (pid[1:, :] != pid[:-1, :]) & cover[1:, :] & cover[:-1, :]
         img[e] = img[e] * 0.55 + rgb(edge) * 0.45
     rgba = np.dstack([np.clip(img, 0, 255), cover * 255]).astype(np.uint8)
-    return Image.fromarray(rgba, "RGBA").resize((W, H), Image.LANCZOS)
+    out = Image.fromarray(rgba, "RGBA").resize((W, H), Image.LANCZOS)
+    if with_proj:
+        def proj(P):
+            q = np.atleast_2d(P) @ R.T
+            return (q[:, 0] * s + off[0]) / SS, (H2 - (q[:, 1] * s + off[1])) / SS, q[:, 2]
+        return out, proj
+    return out
 
 
 def gear_patches(v, nrm):
@@ -372,103 +380,159 @@ def field_render(seed, W, H):
 
 
 def hero_figure():
-    """Hero: heterogeneous observations of three kinds (3D shapes, sensing signals and spatial
-    fields) float above a curved latent manifold; each lands on its own point, coloured by kind,
-    so the shared space visibly brings geometric and functional data together."""
+    """Hero (line-art): a gently curved parametric latent manifold (a wavy disk) drawn as a fine
+    wireframe. Functional data run across it as curves; a spatial field tints one region; geometric
+    data in three formats - a CAD line drawing (gear), a triangle-mesh wireframe (tooth) and a point
+    cloud (bunny) - float around it, each linked to its own point on the surface."""
     W, H = 960, 600
-    RS = 2
-    body = [f'<rect width="{W}" height="{H}" fill="#fff"/>']
+    body = []
+    R = rot(-1.08, 0.0, 0.42)
+    C0, SC = np.array([488.0, 305.0]), 210.0
 
-    def mz(u, t):
-        return 0.45 * np.sin(2.0 * u + 0.7) - 0.30 * t * t + 0.12 * u * t
+    def surf(r, th):
+        u, v = r * np.cos(th), r * np.sin(th)
+        return np.stack([1.25 * u, 1.25 * v,
+                         0.30 * np.sin(1.7 * u + 0.4) * np.cos(1.2 * v) + 0.12 * (v * v - u * u)], -1)
 
-    def mp(u, t):        # (u, t) in [-1, 1]^2 -> screen
-        return 480 + 340 * u + 52 * t, 470 + 78 * t - 80 * mz(u, t)
+    def scr(P):
+        q = np.atleast_2d(P) @ R.T
+        return C0[0] + SC * q[:, 0], C0[1] - SC * q[:, 1], q[:, 2]
 
-    def poly(pts):
-        return " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    def poly(xs, ys):
+        return " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
 
-    # manifold sheet
-    ss = np.linspace(-1, 1, 61)
-    outline = ([mp(u, -1) for u in ss] + [mp(1, t) for t in ss] +
-               [mp(u, 1) for u in ss[::-1]] + [mp(-1, t) for t in ss[::-1]])
-    body.append(f'<polygon points="{poly(outline)}" fill="url(#mfill)" stroke="{DEEP_SLATE}" '
-                f'stroke-opacity="0.5" stroke-width="1.4"/>')
-    for g in np.linspace(-1, 1, 17)[1:-1]:
-        body.append(f'<polyline points="{poly([mp(g, t) for t in ss])}" fill="none" stroke="{DEEP_SLATE}" '
-                    f'stroke-opacity="0.13" stroke-width="1"/>')
-    for g in np.linspace(-1, 1, 9)[1:-1]:
-        body.append(f'<polyline points="{poly([mp(u, g) for u in ss])}" fill="none" stroke="{DEEP_SLATE}" '
-                    f'stroke-opacity="0.13" stroke-width="1"/>')
+    def depth_op(z, lo, hi):
+        zn = (z - lo) / (hi - lo + 1e-9)
+        return 0.18 + 0.55 * np.clip(zn, 0, 1)
 
-    # shared structure: density contours on the manifold
-    mean = (0.0, 0.05)
-    ang = np.linspace(0, 2 * np.pi, 90)
-    for k, (ru, rt) in enumerate(((0.86, 0.66), (0.60, 0.46), (0.34, 0.26))):
-        ring = [mp(mean[0] + ru * math.cos(q), mean[1] + rt * math.sin(q)) for q in ang]
-        body.append(f'<polygon points="{poly(ring)}" fill="{MIST}" fill-opacity="{0.06 + 0.05 * k:.2f}" '
-                    f'stroke="{MIST}" stroke-opacity="0.65" stroke-width="1.2"/>')
+    RMAX = 1.05
+    K = RMAX / 1.32          # radii below were laid out for a 1.32 extent
+    allz = scr(surf(np.linspace(0, RMAX, 30)[:, None], np.linspace(0, 2 * np.pi, 60)[None]).reshape(-1, 3))[2]
+    zlo, zhi = allz.min(), allz.max()
 
-    # observations: kind, slot (x, y, w, h), manifold coordinates
-    KIND_COL = {"shape": DEEP_SLATE, "signal": DUSTY_ROSE, "field": WINE}
-    obs = [
-        ("shape", "tooth", (28, 138, 160, 150), (-0.78, 0.18)),
-        ("signal", 1, (196, 34, 150, 96), (-0.46, -0.42)),
-        ("shape", "gear", (330, 160, 190, 128), (-0.10, 0.40)),
-        ("field", 7, (440, 10, 184, 132), (0.16, -0.40)),
-        ("signal", 2, (622, 176, 150, 96), (0.42, 0.22)),
-        ("shape", "bunny", (768, 52, 176, 160), (0.76, -0.12)),
-    ]
+    def wire(rs, ths, colour, width):
+        x, y, z = scr(surf(rs, ths))
+        op = depth_op(z.mean(), zlo, zhi)
+        body.append(f'<polyline points="{poly(x, y)}" fill="none" stroke="{colour}" stroke-opacity="{op:.2f}" '
+                    f'stroke-width="{width}" stroke-linecap="round"/>')
 
-    # leader lines, then points
-    for kind, _, (x, y, w, h), (u, t) in obs:
-        px, py = mp(u, t)
-        body.append(f'<path d="M{x + w / 2:.1f},{y + h - 4:.1f} L{px:.1f},{py - 9:.1f}" stroke="{KIND_COL[kind]}" '
-                    f'stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="5 5" fill="none"/>')
-    for kind, _, _, (u, t) in obs:
-        px, py = mp(u, t)
-        body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="8" fill="{KIND_COL[kind]}" stroke="#fff" stroke-width="2.6"/>')
-    # a few more, unlabelled observations of each kind (small samples)
-    for (u, t), kind in (((-0.55, 0.42), "signal"), ((-0.28, 0.02), "shape"), ((0.30, 0.05), "field"),
-                         ((0.58, -0.38), "shape"), ((0.08, 0.50), "signal")):
-        px, py = mp(u, t)
-        body.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="{KIND_COL[kind]}" fill-opacity="0.55" '
-                    f'stroke="#fff" stroke-width="1.6"/>')
+    rng = np.random.default_rng(4)
 
-    # draw the observations
-    tt_ = np.linspace(0, 1, 80)
-    for kind, ref, (x, y, w, h), _ in obs:
-        if kind == "shape":
-            sdf, lo, hi, R, k, col, seed = OBJECTS[ref]
-            im = object_render(sdf, lo, hi, R, w * RS, h * RS, k, {}, seed, n=150 if sdf is gear else 110)
-            body.append(embed(im, x, y, w, h))
-        elif kind == "field":
-            body.append(embed(field_render(ref, w * RS, h * RS), x, y, w, h))
-        else:   # a bundle of sensing signals over light axes
-            rng = np.random.default_rng(ref)
-            x0, x1, yb = x + 10, x + w - 6, y + h - 12
-            body.append(f'<path d="M{x0},{y + 6} L{x0},{yb} L{x1},{yb}" fill="none" stroke="{PALE_BLUE}" stroke-width="1.6"/>')
-            base_ph = rng.uniform(0, 2 * np.pi)
-            for j in range(5):
-                a1, ph, sh = rng.uniform(0.7, 1.1), rng.uniform(-0.5, 0.5), rng.uniform(-0.06, 0.06)
-                if ref == 1:   # peak-shaped responses (e.g. a sensor sweep)
-                    yy = (a1 * np.exp(-((tt_ - 0.35 - sh) / 0.14) ** 2)
-                          + 0.22 * np.sin(2 * np.pi * 2.2 * tt_ + base_ph + ph) + 0.45 * tt_)
-                else:          # oscillating, slowly drifting signals (e.g. a monitoring stream)
-                    yy = (0.55 + 0.38 * a1 * np.sin(2 * np.pi * (3.2 + 4 * sh) * tt_ + ph) * np.exp(-1.3 * tt_)
-                          + 0.35 * tt_ ** 2)
-                pts = [(x0 + 6 + (x1 - x0 - 10) * a, yb - 10 - 40 * b) for a, b in zip(tt_, yy)]
-                op, sw = (1.0, 2.4) if j == 0 else (0.45, 1.3)
-                body.append(f'<polyline points="{poly(pts)}" fill="none" stroke="{DUSTY_ROSE}" stroke-opacity="{op}" '
-                            f'stroke-width="{sw}" stroke-linecap="round"/>')
+    th = np.linspace(0, 2 * np.pi, 200)
+    # the manifold as a wireframe: a (u, v) grid clipped to the disk, plus its rim
+    def uv_line(us, vs, width=1.0):
+        r = np.hypot(us, vs); t = np.arctan2(vs, us)
+        for k in range(0, len(us) - 1, 20):
+            wire(r[k:k + 21], t[k:k + 21], DEEP_SLATE, width)
+    for g in np.linspace(-RMAX, RMAX, 17)[1:-1]:
+        half = math.sqrt(RMAX ** 2 - g ** 2)
+        sp = np.linspace(-half, half, 101)
+        uv_line(np.full_like(sp, g), sp)
+        uv_line(sp, np.full_like(sp, g))
+    for k in range(8):
+        seg = th[k * 25:(k + 1) * 25 + 1]
+        wire(np.full_like(seg, RMAX), seg, DEEP_SLATE, 1.6)
 
-    body.insert(0, '<defs><linearGradient id="mfill" x1="0" y1="0" x2="0" y2="1">'
-                   f'<stop offset="0" stop-color="{PALE_BLUE}" stop-opacity="0.45"/>'
-                   f'<stop offset="1" stop-color="{CREAM}" stop-opacity="0.40"/></linearGradient></defs>')
-    title = "Geometric and functional observations on a shared latent manifold"
-    desc = ("Heterogeneous observations float above a curved latent manifold: 3D shapes (a molar tooth, a "
-            "gear and a bunny), bundles of sensing signals, and a spatial field over a surface. Each lands "
-            "on its own point, coloured by data type, inside shared density contours.")
+    # sparse sample points on the manifold
+    for r, t in rng.uniform([0.1, 0], [1.25, 2 * np.pi], (22, 2)):
+        x, y, z = scr(surf(np.array([K * r]), np.array([t])))
+        body.append(f'<circle cx="{x[0]:.1f}" cy="{y[0]:.1f}" r="2.4" fill="{DEEP_SLATE}" '
+                    f'fill-opacity="{depth_op(z[0], zlo, zhi):.2f}"/>')
+
+    # --- four data formats around the manifold, each linked to its own point on it -------------
+    def link(x0, y0, r, t, col):
+        x, y, _ = scr(surf(np.array([K * r]), np.array([t])))
+        body.append(f'<path d="M{x0:.1f},{y0:.1f} L{x[0]:.1f},{y[0]:.1f}" stroke="{col}" stroke-opacity="0.6" '
+                    f'stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>')
+        body.append(f'<circle cx="{x[0]:.1f}" cy="{y[0]:.1f}" r="6" fill="{col}" stroke="#fff" stroke-width="2"/>')
+
+    def fit(q, box):
+        x, y, w, h = box
+        mn, mx = q[:, :2].min(0), q[:, :2].max(0)
+        sc = min(w / (mx[0] - mn[0]), h / (mx[1] - mn[1]))
+        return lambda p: (x + w / 2 + sc * (p[..., 0] - (mn[0] + mx[0]) / 2),
+                          y + h / 2 - sc * (p[..., 1] - (mn[1] + mx[1]) / 2))
+
+    def line3(P, tf, Rg, col, op, wdt=1.0):
+        xs, ys = tf(P @ Rg.T)
+        body.append(f'<polyline points="{poly(xs, ys)}" fill="none" stroke="{col}" stroke-opacity="{op:.2f}" '
+                    f'stroke-width="{wdt}" stroke-linecap="round"/>')
+
+    # (a) geometric data, surface mesh: a smooth closed shape drawn as a parametric wireframe
+    def blob(a_, b_):      # a_ in [0, pi], b_ in [0, 2pi)
+        rr = 1 + 0.07 * np.sin(2 * a_) * np.cos(2 * b_ + 0.5) + 0.06 * np.cos(a_)
+        return np.stack([1.15 * rr * np.sin(a_) * np.cos(b_), 0.85 * rr * np.sin(a_) * np.sin(b_),
+                         0.95 * rr * np.cos(a_)], -1)
+    Rb = rot(-1.25, 0.0, 0.5)
+    A, B = np.meshgrid(np.linspace(0, np.pi, 40), np.linspace(0, 2 * np.pi, 80))
+    tf = fit(blob(A, B).reshape(-1, 3) @ Rb.T, (46, 40, 150, 128))
+    def mesh_line(P):
+        xs, ys = tf(P @ Rb.T)
+        z = (P @ Rb.T)[:, 2]
+        for k in range(0, len(P) - 1, 6):
+            seg = slice(k, k + 7)
+            op = 0.18 + 0.5 * (z[seg].mean() + 1.2) / 2.4
+            body.append(f'<polyline points="{poly(xs[seg], ys[seg])}" fill="none" stroke="{DEEP_SLATE}" '
+                        f'stroke-opacity="{op:.2f}" stroke-width="0.9"/>')
+    for a_ in np.linspace(0, np.pi, 13)[1:-1]:
+        mesh_line(blob(np.full(97, a_), np.linspace(0, 2 * np.pi, 97)))
+    for b_ in np.linspace(0, 2 * np.pi, 25)[:-1]:
+        mesh_line(blob(np.linspace(0, np.pi, 49), np.full(49, b_)))
+    link(150, 168, 1.0, 2.55, DEEP_SLATE)
+
+    # (b) geometric data, point cloud: samples on a smooth surface of revolution (vase-like part)
+    n = 1600
+    h_ = rng.uniform(0, 1, n); t_ = rng.uniform(0, 2 * np.pi, n)
+    rr = 0.42 + 0.30 * np.sin(np.pi * (0.15 + 0.95 * h_)) ** 2 - 0.12 * h_ + 0.10 * np.exp(-((h_ - 0.92) / 0.06) ** 2)
+    P = np.stack([rr * np.cos(t_), rr * np.sin(t_), 1.5 * h_], -1)
+    Rp = rot(-1.35, 0.0, 0.4)
+    q = P @ Rp.T
+    tf = fit(q, (786, 34, 140, 136))
+    zn = (q[:, 2] - q[:, 2].min()) / (np.ptp(q[:, 2]) + 1e-9)
+    for i in np.argsort(q[:, 2]):
+        x, y = tf(q[i])
+        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.1" fill="{DEEP_SLATE}" fill-opacity="{0.2 + 0.7 * zn[i]:.2f}"/>')
+    link(800, 150, 1.05, 0.25, DEEP_SLATE)
+
+    # (c) functional data, signals: three stacked time series sharing a time axis
+    bx, by, bw = 40, 440, 190
+    ts = np.linspace(0, 1, 160)
+    sigs = (0.55 * np.sin(2 * np.pi * 2.2 * ts) * np.exp(-1.2 * ts) + 0.18 * np.sin(2 * np.pi * 9 * ts),
+            0.5 * np.tanh(6 * (ts - 0.45)) + 0.12 * np.sin(2 * np.pi * 6 * ts),
+            0.45 * np.exp(-((ts - 0.35) / 0.08) ** 2) - 0.35 * np.exp(-((ts - 0.7) / 0.06) ** 2) + 0.08 * np.sin(2 * np.pi * 13 * ts))
+    for k, (sg, col) in enumerate(zip(sigs, (WINE, DUSTY_ROSE, WINE))):
+        y0 = by + 22 + 42 * k
+        body.append(f'<path d="M{bx},{y0} H{bx + bw}" stroke="{MIST}" stroke-width="0.8"/>')
+        body.append(f'<polyline points="{poly(bx + bw * ts, y0 - 30 * sg)}" fill="none" stroke="{col}" '
+                    f'stroke-width="1.6" stroke-linejoin="round" stroke-opacity="0.9"/>')
+    body.append(f'<path d="M{bx},{by - 4} V{by + 120}" stroke="{MIST}" stroke-width="0.8"/>')
+    link(bx + bw, by + 22, 1.15, 3.75, WINE)
+
+    # (d) functional data, spatial field: a gridded field on a tilted plane, with contour lines
+    Rf = rot(-1.0, 0.0, -0.45)
+    gx = np.linspace(-1, 1, 23)
+    def fld(x, y):
+        return (np.exp(-((x + 0.3) ** 2 + (y - 0.25) ** 2) / 0.18) - 0.8 * np.exp(-((x - 0.45) ** 2 + (y + 0.35) ** 2) / 0.12))
+    corners = np.array([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0.0]])
+    tf = fit(corners @ Rf.T, (742, 448, 190, 120))
+    for i in range(len(gx) - 1):
+        for j in range(len(gx) - 1):
+            xm, ym = (gx[i] + gx[i + 1]) / 2, (gx[j] + gx[j + 1]) / 2
+            val = fld(xm, ym)
+            col = WINE if val > 0 else DEEP_SLATE
+            cell = np.array([[gx[i], gx[j], 0], [gx[i + 1], gx[j], 0], [gx[i + 1], gx[j + 1], 0], [gx[i], gx[j + 1], 0]])
+            xs, ys = tf(cell @ Rf.T)
+            op = 0.06 + 0.7 * min(1, abs(val))
+            body.append(f'<polygon points="{poly(xs, ys)}" fill="{col}" fill-opacity="{op:.2f}" '
+                        f'stroke="{col}" stroke-opacity="{op:.2f}" stroke-width="0.3"/>')
+    xs, ys = tf(np.vstack([corners, corners[:1]]) @ Rf.T)
+    body.append(f'<polyline points="{poly(xs, ys)}" fill="none" stroke="{DEEP_SLATE}" stroke-opacity="0.6" stroke-width="1"/>')
+    link(float(xs[3]) + 0, float(ys[3]), 1.0, 5.55, WINE)
+
+    title = "Geometric and functional data on a curved latent manifold"
+    desc = ("Line drawing of a gently curved parametric surface standing for a latent manifold. Around it, four "
+            "kinds of data are each linked to a point on the surface: a wireframe surface mesh and a point cloud "
+            "(geometric data), and a set of time-series signals and a gridded spatial field (functional data).")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">\n'
             f'<title id="t">{title}</title>\n<desc id="d">{desc}</desc>\n' + "\n".join(body) + "\n</svg>\n")
 

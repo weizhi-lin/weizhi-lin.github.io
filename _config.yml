@@ -27,7 +27,7 @@ lang: en
 # To use the final hero artwork, add the file (SVG, or PNG/JPG at least 1920 px wide,
 # ideally 16:10) to assets/img/ and point hero_image at it.
 hero_image: /assets/img/illustrations/hero-shape-manifold.svg
-hero_image_alt: "Conceptual schematic: heterogeneous observations float above a curved latent manifold: 3D shapes (a molar tooth, a gear and a bunny), bundles of sensing signals, and a spatial field over a surface. Each lands on its own point, coloured by data type, inside shared density contours."
+hero_image_alt: "A gently curved surface drawn as a wireframe, standing for a latent manifold. Four kinds of data are each linked to a point on it: a surface mesh and a point cloud (geometric data), and time-series signals and a spatial field (functional data)."
 
 
 # Student recruitment links (used on the homepage, lab page and footer)
