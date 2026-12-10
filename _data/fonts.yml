@@ -3,18 +3,30 @@
 - id: current
   name: "Newsreader + Inter (current)"
   sample: "'Newsreader', serif"
-- id: inter
-  name: "Inter"
-  sample: "'Inter', sans-serif"
-- id: source-sans
-  name: "Source Sans 3"
-  sample: "'Source Sans 3', sans-serif"
-- id: plex
-  name: "IBM Plex Sans"
-  sample: "'IBM Plex Sans', sans-serif"
 - id: atkinson
-  name: "Atkinson Hyperlegible Next"
+  name: "Atkinson Hyperlegible Next (round 1 pick)"
   sample: "'Atkinson Hyperlegible Next', sans-serif"
-- id: lexend
-  name: "Lexend + Source Sans 3"
-  sample: "'Lexend', sans-serif"
+- id: figtree
+  name: "Figtree"
+  sample: "'Figtree', sans-serif"
+- id: nunito
+  name: "Nunito Sans"
+  sample: "'Nunito Sans', sans-serif"
+- id: dm-sans
+  name: "DM Sans"
+  sample: "'DM Sans', sans-serif"
+- id: manrope
+  name: "Manrope"
+  sample: "'Manrope', sans-serif"
+- id: jakarta
+  name: "Plus Jakarta Sans"
+  sample: "'Plus Jakarta Sans', sans-serif"
+- id: franklin
+  name: "Libre Franklin"
+  sample: "'Libre Franklin', sans-serif"
+- id: source-pair
+  name: "Source Serif 4 + Source Sans 3"
+  sample: "'Source Serif 4', serif"
+- id: fraunces
+  name: "Fraunces + Figtree"
+  sample: "'Fraunces', serif"

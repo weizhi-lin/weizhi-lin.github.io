@@ -3,38 +3,64 @@
    Fonts link in _includes/head.html, then delete this file, _data/fonts.yml,
    _includes/font-switcher.html and the font_switcher key in _config.yml. */
 
-/* All-sans options: headings switch from the serif to the sans at weight 600. */
-[data-font="inter"] {
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-head: var(--sans);
-  --font-display: var(--sans);
-  --head-weight: 600;
-}
-[data-font="source-sans"] {
-  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-head: var(--sans);
-  --font-display: var(--sans);
-  --head-weight: 600;
-  --body-size: 18px;   /* smaller x-height than Inter */
-}
-[data-font="plex"] {
-  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-head: var(--sans);
-  --font-display: var(--sans);
-  --head-weight: 600;
-}
+/* All-sans options: headings use the same family at weight 600. */
 [data-font="atkinson"] {
   --sans: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   --font-head: var(--sans);
   --font-display: var(--sans);
   --head-weight: 600;
 }
-[data-font="lexend"] {
-  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-head: "Lexend", var(--sans);
+[data-font="figtree"] {
+  --sans: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
   --font-display: var(--sans);
+  --head-weight: 600;
+}
+[data-font="nunito"] {
+  --sans: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+}
+[data-font="dm-sans"] {
+  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+}
+[data-font="manrope"] {
+  --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+  /* no true italic: browser slants the hero subtitle */
+}
+[data-font="jakarta"] {
+  --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+}
+[data-font="franklin"] {
+  --sans: "Libre Franklin", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: var(--sans);
+  --font-display: var(--sans);
+  --head-weight: 600;
+}
+
+/* Serif-heading pairings with a sans body. */
+[data-font="source-pair"] {
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: "Source Serif 4", Georgia, serif;
+  --font-display: var(--font-head);
+  --head-weight: 600;
+  --body-size: 18px;   /* smaller x-height than Inter */
+}
+[data-font="fraunces"] {
+  --sans: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-head: "Fraunces", Georgia, serif;
+  --font-display: var(--font-head);
   --head-weight: 500;
-  --body-size: 18px;
 }
 
 /* Switcher panel (deliberately neutral, system font) */

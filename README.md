@@ -74,7 +74,8 @@ The SVG illustrations use the same palette (`tools/make_illustrations.py`, const
 
 `font_switcher: true` in `_config.yml` shows a panel (bottom-left) that switches between font
 options instantly; the choice is remembered in the browser, and `?font=<id>` selects one directly
-(`current`, `inter`, `source-sans`, `plex`, `atkinson`, `lexend`). Options are defined in
+(`current`, `atkinson`, `figtree`, `nunito`, `dm-sans`, `manrope`, `jakarta`, `franklin`,
+`source-pair`, `fraunces`). Options are defined in
 `assets/css/fonts.css`; each only overrides the type tokens (`--sans`, `--font-head`,
 `--font-display`, `--head-weight`, `--body-size`) in `:root`.
 
