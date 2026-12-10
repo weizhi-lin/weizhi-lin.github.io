@@ -27,7 +27,7 @@ lang: en
 # To use the final hero artwork, add the file (SVG, or PNG/JPG at least 1920 px wide,
 # ideally 16:10) to assets/img/ and point hero_image at it.
 hero_image: /assets/img/illustrations/hero-shape-manifold.svg
-hero_image_alt: "A gently curved surface drawn as a wireframe, standing for a latent manifold. Four kinds of data are each linked to a point on it: a surface mesh and a point cloud (geometric data), and time-series signals and a spatial field (functional data)."
+hero_image_alt: "A large, translucent parametric surface with a crest and a trough stands for a shared latent space. Around it: geometric data (a hippocampus mesh, a dental point cloud, a surgical guide), functional data (biosensing signals, a bundle of curves, a spatial field) and fields on geometry (an fMRI-like map on a brain, a deviation map on a part, a coloured terrain)."
 
 
 # Student recruitment links (used on the homepage, lab page and footer)
