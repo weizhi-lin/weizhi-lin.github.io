@@ -23,7 +23,7 @@
   /* text (contrast on white) */
   --heading: var(--p-burgundy);  /* headings, brand, emphasis      16.9:1 */
   --text: #3A2E30;               /* body text                      12.5:1 */
-  --muted: #66585A;              /* secondary text                  6.7:1 */
+  --muted: #56626C;              /* secondary text (cool grey)      6.2:1 */
   --link: var(--p-wine);         /* links                          11.3:1 */
   --accent-text: var(--p-wine);  /* small accent text (labels)     11.3:1 */
   --secondary-text: #445A69;     /* deep slate, darkened for tints  7.2:1 */
@@ -38,18 +38,18 @@
   --highlight: rgba(212, 160, 162, .42); /* soft-rose marker behind key words */
 
   /* surfaces */
-  --line: #E6E1DB;
-  --line-2: #D3CBC1;
-  --surface-soft: #F8F4EF;          /* alternating section background (cream) */
-  --surface-tint: #F1EADF;          /* lab panel, published chip, CTA (cream)  */
+  --line: #E2E8ED;
+  --line-2: #CAD5DD;
+  --surface-soft: #F3F6F9;          /* alternating section background (cool)  */
+  --surface-tint: #E9EFF3;          /* lab panel, published chip, CTA (pale blue) */
   --surface-tint-2: #EEF2F5;        /* pale-blue tint                          */
-  --surface-tint-border: var(--p-cream);
+  --surface-tint-border: #D3DDE4;
   --accent-tint: #F7ECEC;           /* award chip, notice (soft rose)          */
   --accent-tint-border: #E8CDCE;
   --white: #fff;
   --nav-bg: rgba(255, 255, 255, .92);
-  --hero-bg: linear-gradient(180deg, #E4EBF0 0%, var(--p-pale-blue) 100%);   /* pale blue */
-  --hero-dot: rgba(53, 16, 24, .12);
+  --hero-bg: linear-gradient(180deg, #E8EEF2 0%, var(--surface-soft) 100%);   /* light pale blue, fades into the next section */
+  --hero-dot: rgba(82, 107, 124, .16);
 
   /* buttons & badges */
   --btn-bg: var(--p-wine);
@@ -236,7 +236,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 
 /* 6a. Hero ----------------------------------------------------------------- */
 .hero {
-  --muted: #4F4244;                /* darker secondary text on the blue (6.0:1 on pale blue) */
   padding: clamp(40px, 6vw, 80px) 0 clamp(48px, 6vw, 72px); overflow: hidden;
   background:
     radial-gradient(circle at 1px 1px, var(--hero-dot) 1px, transparent 1.2px) 0 0 / 22px 22px,

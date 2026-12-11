@@ -71,8 +71,8 @@ Palette: burgundy & mist. Every colour is a semantic token in `:root` at the top
 | Soft rose | `#D4A0A2` | secondary emphasis: highlights |
 | Deep slate | `#526B7C` | modeling / inference: icons, supporting text |
 | Mist blue | `#90A1B2` | geometry / sensing: rules, portrait ring |
-| Pale blue | `#C2CFD8` | supporting structure |
-| Cream | `#E1D5C5` | context / background sections |
+| Pale blue | `#C2CFD8` | supporting structure; light tints of it (`#F3F6F9`, `#E9EFF3`) are the page and section backgrounds |
+| Cream | `#E1D5C5` | context (footer text, illustrations) |
 
 The SVG illustrations use the same palette (colour constants at the top of both scripts in `tools/`).
 
