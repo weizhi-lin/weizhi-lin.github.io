@@ -48,7 +48,7 @@
   --accent-tint-border: #E8CDCE;
   --white: #fff;
   --nav-bg: rgba(255, 255, 255, .92);
-  --hero-wash: rgba(212, 160, 162, .16);
+  --hero-bg: linear-gradient(180deg, #E4EBF0 0%, var(--p-pale-blue) 100%);   /* pale blue */
   --hero-dot: rgba(53, 16, 24, .12);
 
   /* buttons & badges */
@@ -236,11 +236,11 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 
 /* 6a. Hero ----------------------------------------------------------------- */
 .hero {
+  --muted: #4F4244;                /* darker secondary text on the blue (6.0:1 on pale blue) */
   padding: clamp(40px, 6vw, 80px) 0 clamp(48px, 6vw, 72px); overflow: hidden;
   background:
-    radial-gradient(70% 80% at 78% 45%, var(--hero-wash), transparent 70%),
     radial-gradient(circle at 1px 1px, var(--hero-dot) 1px, transparent 1.2px) 0 0 / 22px 22px,
-    linear-gradient(180deg, var(--white) 0%, var(--surface-soft) 100%);
+    var(--hero-bg);
 }
 .hero__grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.25fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
 .hero__id { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
@@ -261,7 +261,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .hero .btn-row { margin-bottom: 26px; }
 
 .hero__figure { margin: 0 clamp(-80px, -4vw, 0px) 0 0; position: relative; }
-.hero__art { position: relative; width: 100%; aspect-ratio: 1000 / 720; }
+.hero__art { position: relative; width: 100%; aspect-ratio: 960 / 600; }
 .hero__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .figure-note { margin: 10px 0 0; font-size: .74rem; color: var(--muted); }
 

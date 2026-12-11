@@ -1,19 +1,14 @@
-"""Homepage hero and Theme 1 illustrations.
-
-Hero: a large translucent parametric surface (the latent space) surrounded by small renders of
-heterogeneous data, grouped by modality: geometric data on the left (hippocampus mesh, dental
-point cloud, surgical guide), functional data on the right (biosensing signals, functional curves,
-spatial field) and fields on geometry along the bottom (fMRI-like map on a brain, deviation map,
-coloured terrain).
-Theme 1: heterogeneous 3D objects -> surface patches -> latent shape manifold.
+"""Homepage hero and Theme 1 illustrations: heterogeneous 3D objects -> surface patches ->
+latent shape manifold.
 
 Writes assets/img/illustrations/hero-shape-manifold.svg and theme-geometry.svg (vector layout
 with embedded WebP renders).
-Needs numpy, Pillow, scipy and scikit-image:  pip install numpy pillow scipy scikit-image
-Run from the repository root:  python3 tools/make_theme_geometry.py [hero|theme]
+Needs numpy, Pillow and scikit-image (marching cubes):  pip install numpy pillow scikit-image
+Run from the repository root:  python3 tools/make_theme_geometry.py
 
-All shapes are simple procedural stand-ins (signed-distance models and parametric surfaces), not
-scanned or measured data.
+The three objects are simple procedural stand-ins (signed-distance models), not scanned data:
+a molar tooth (healthcare), a spur gear (mechanical product) and a bunny (freeform shape).
+Their coloured surface patches use the same colours as the primitive clusters they belong to.
 """
 import base64
 import io
@@ -136,7 +131,7 @@ def rot(ax, ay, az):
     return Rx @ Ry @ Rz
 
 
-def render(v, fc, nrm, vcol, R, W, H, pad=0.06, patch=None, edge=None, gloss=0.35, with_proj=False, wire=None, light=None):
+def render(v, fc, nrm, vcol, R, W, H, pad=0.06, patch=None, edge=None, gloss=0.35, with_proj=False):
     """Return an RGBA PIL image (W x H) of the mesh. vcol: per-vertex RGB (0-255).
     with_proj=True also returns proj(P) -> (x, y) image coordinates of 3D points P."""
     W2, H2 = W * SS, H * SS
@@ -150,7 +145,7 @@ def render(v, fc, nrm, vcol, R, W, H, pad=0.06, patch=None, edge=None, gloss=0.3
     sx = p[:, 0] * s + off[0]
     sy = H2 - (p[:, 1] * s + off[1])
     z = p[:, 2]
-    L = np.array(light if light is not None else [-0.45, 0.55, 0.70], float); L /= np.linalg.norm(L)
+    L = np.array([-0.45, 0.55, 0.70]); L /= np.linalg.norm(L)
     Hh = L + np.array([0, 0, 1]); Hh /= np.linalg.norm(Hh)
     lam = np.clip(n @ L, 0, 1)
     spec = np.clip(n @ Hh, 0, 1) ** 28
@@ -185,9 +180,6 @@ def render(v, fc, nrm, vcol, R, W, H, pad=0.06, patch=None, edge=None, gloss=0.3
             continue
         sub[m] = zz[m]
         cc = w0[..., None] * col[a] + w1[..., None] * col[b] + w2[..., None] * col[c]
-        if wire is not None:      # darken pixels near triangle edges -> visible mesh
-            near = np.minimum(np.minimum(w0, w1), w2) < wire
-            cc = np.where(near[..., None], cc * 0.62, cc)
         img[y0:y1 + 1, x0:x1 + 1][m] = cc[m]
         W_ = np.stack([w0, w1, w2], -1)
         pid[y0:y1 + 1, x0:x1 + 1][m] = lab[tri][np.argmax(W_, -1)][m]
@@ -387,282 +379,160 @@ def field_render(seed, W, H):
     return render(v, fc, nrm, vcol, rot(-1.0, 0.0, 0.55), W, H, pad=0.03, gloss=0.25)
 
 
-def ramp(t, stops):
-    """Piecewise-linear colour map: t in [0, 1] -> RGB (0-255) through the hex stops."""
-    t = np.clip(np.asarray(t, float), 0, 1)
-    cs = np.array([rgb(c) for c in stops])
-    x = t * (len(cs) - 1)
-    i = np.minimum(x.astype(int), len(cs) - 2)
-    f = (x - i)[..., None]
-    return cs[i] * (1 - f) + cs[i + 1] * f
-
-
-HEIGHT = [DEEP_SLATE, MIST, PALE_BLUE, "#EFE6DA", SOFT_ROSE, DUSTY_ROSE, WINE]
-DIVERGE = [DEEP_SLATE, MIST, "#F1ECE6", SOFT_ROSE, WINE]
-
-
-def grid_surface(U, V, Z, colours, stripes=0, stripe_dark=0.78, mask=None):
-    """Triangulate a height grid. stripes > 0 darkens every n-th grid line (a drawn mesh)."""
-    n0, n1 = U.shape
-    v = np.stack([U, V, Z], -1).reshape(-1, 3)
-    idx = np.arange(U.size).reshape(U.shape)
-    a, b, c, d = idx[:-1, :-1].ravel(), idx[1:, :-1].ravel(), idx[1:, 1:].ravel(), idx[:-1, 1:].ravel()
-    if mask is not None:          # keep only cells whose four corners are inside the domain
-        mk = (mask[:-1, :-1] & mask[1:, :-1] & mask[1:, 1:] & mask[:-1, 1:]).ravel()
-        a, b, c, d = a[mk], b[mk], c[mk], d[mk]
-    fc = np.concatenate([np.stack([a, b, c], -1), np.stack([a, c, d], -1)])
-    gz_u, gz_v = np.gradient(Z, U[:, 0], V[0, :])
-    nrm = np.stack([-gz_u, -gz_v, np.ones_like(Z)], -1).reshape(-1, 3)
-    col = colours.reshape(-1, 3).copy()
-    if stripes:
-        I, J = np.meshgrid(np.arange(n0), np.arange(n1), indexing="ij")
-        on = ((I % stripes == 0) | (J % stripes == 0)).ravel()
-        col[on] *= stripe_dark
-    return v, fc, nrm, col
-
-
-def latent_points(U, V):
-    """The latent space: a parametric surface x(u, v) on [-1, 1]^2 with a tall crest, a trough and
-    gently curled edges."""
-    Zf = (1.05 * np.exp(-((U + 0.25) ** 2 / 0.16 + (V - 0.30) ** 2 / 0.12))
-          - 0.55 * np.exp(-((U - 0.45) ** 2 / 0.12 + (V + 0.30) ** 2 / 0.16))
-          + 0.18 * np.sin(2.2 * U + 0.6) * np.cos(1.6 * V))
-    return np.stack([1.15 * U + 0.10 * V ** 2,
-                     V + 0.10 * np.sin(2.0 * U),
-                     Zf + 0.22 * np.clip(V - 0.55, 0, None) ** 2 / 0.2 - 0.20 * np.clip(-U - 0.55, 0, None) ** 2 / 0.2], -1)
-
-
-def hippocampus(X, Y, Z):
-    """A curved, tapering tube with a lobed head: a rough hippocampus stand-in."""
-    d = np.full(X.shape, 9.0)
-    ts = np.linspace(0, 1, 9)
-    pts = [(0.95 * math.cos(math.pi * (1.15 - 1.05 * t)), 0.55 * math.sin(math.pi * (1.15 - 1.05 * t)) - 0.1 * t,
-            0.18 * t) for t in ts]
-    rads = [0.10 + 0.20 * t ** 1.6 for t in ts]
-    for k in range(len(ts) - 1):
-        d = smin(d, capsule(X, Y, Z, pts[k], pts[k + 1], rads[k], rads[k + 1]), 0.08)
-    hx, hy, hz = pts[-1]
-    for j, (dx, dy) in enumerate(((0.10, 0.20), (0.22, 0.05), (0.18, -0.15))):
-        d = smin(d, ellipsoid(X, Y, Z, (hx + dx, hy + dy, hz + 0.02), (0.16, 0.12, 0.17)), 0.06)
-    return d
-
-
-def dental_arch(X, Y, Z):
-    """Teeth (ellipsoids, larger towards the back) along a U-shaped arch on a gum ridge."""
-    d = np.full(X.shape, 9.0)
-    for k in range(14):
-        th = -0.46 * math.pi + 0.92 * math.pi * k / 13
-        cx, cy = 0.85 * math.sin(th), 0.95 * math.cos(th) - 0.35
-        size = 0.075 + 0.075 * abs(th) / (0.46 * math.pi)
-        d = np.minimum(d, ellipsoid(X, Y, Z, (cx, cy, 0.16), (size, size * 0.95, 0.17)))
-    gum = np.full(X.shape, 9.0)
-    ths = np.linspace(-0.5 * math.pi, 0.5 * math.pi, 12)
-    for a_, b_ in zip(ths[:-1], ths[1:]):
-        gum = np.minimum(gum, capsule(X, Y, Z, (0.85 * math.sin(a_), 0.95 * math.cos(a_) - 0.35, -0.04),
-                                      (0.85 * math.sin(b_), 0.95 * math.cos(b_) - 0.35, -0.04), 0.11, 0.11))
-    return smin(d, gum, 0.05)
-
-
-def bean(X, Y, Z):
-    body = ellipsoid(X, Y, Z, (0, 0, 0), (1.0, 0.62, 0.46))
-    notch = ellipsoid(X, Y, Z, (0.0, 0.78, 0.0), (0.42, 0.40, 0.8))
-    return np.maximum(body, -notch + 0.02)
-
-
-def brain(X, Y, Z):
-    """Folded-cortex brain stand-in, lateral view (front = +x): cerebrum and temporal lobe, a
-    Sylvian fissure, meandering sulci (grooves along the zero set of a random sum of plane waves)
-    and a ridged cerebellum."""
-    rng = np.random.default_rng(1)
-    dirs = rng.normal(size=(9, 3)); dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
-    ph = rng.uniform(0, 2 * np.pi, 9)
-    d = smin(ellipsoid(X, Y, Z, (0, 0.06, 0), (1.0, 0.64, 0.68)),
-             ellipsoid(X, Y, Z, (0.25, -0.30, 0.0), (0.58, 0.25, 0.58)), 0.08)
-    side = np.clip((np.abs(Z) - 0.15) / 0.2, 0, 1)
-    win = 0.25 * (1 + np.tanh((X + 0.40) / 0.08)) * (1 - np.tanh((X - 0.75) / 0.06))
-    d = d + 0.07 * np.exp(-((Y + 0.12 + 0.22 * X) / 0.045) ** 2) * win * side
-    f = sum(np.sin(17 * (dirs[k, 0] * X + dirs[k, 1] * Y + dirs[k, 2] * Z) + ph[k]) for k in range(9)) / 3
-    d = d + 0.035 * np.exp(-(f / 0.20) ** 2)
-    cb = ellipsoid(X, Y, Z, (-0.62, -0.42, 0.0), (0.32, 0.20, 0.44))
-    cb = cb + 0.012 * np.exp(-(np.sin(40 * Y + 6 * X) / 0.3) ** 2)
-    return smin(d, cb, 0.03)
-
-
-def _arch(t):
-    return 0.85 * math.sin(t), 0.95 * math.cos(t) - 0.35
-
-
-def surgical_guide(X, Y, Z):
-    """Dental surgical guide: a horseshoe-shaped shell with three cylindrical drill sleeves."""
-    shell = np.full(X.shape, 9.0)
-    ths = np.linspace(-0.5 * math.pi, 0.5 * math.pi, 14)
-    for a_, b_ in zip(ths[:-1], ths[1:]):
-        (x0, y0), (x1, y1) = _arch(a_), _arch(b_)
-        shell = np.minimum(shell, capsule(X, Y, Z, (x0, y0, 0.0), (x1, y1, 0.0), 0.17, 0.17))
-    shell = np.maximum(shell, -(Z + 0.02))            # flat underside
-    for t in (-0.30 * math.pi, 0.05 * math.pi, 0.34 * math.pi):
-        cx, cy = _arch(t)
-        r = np.hypot(X - cx, Y - cy)
-        sleeve = np.maximum(r - 0.10, np.abs(Z - 0.20) - 0.13)
-        shell = np.minimum(shell, sleeve)
-        shell = np.maximum(shell, -(r - 0.055))        # drill bore
-    return shell
-
-
 def hero_figure():
-    """Hero: a peaked, membrane-like parametric surface (the shared latent representation) in the
-    centre, surrounded by small renders of heterogeneous data: a hippocampus surface mesh, a dental
-    point cloud, a deviation field on a part, a coloured terrain surface, a spatial field, a bundle
-    of functional curves and biosensing signals. No links, no text."""
-    W, H = 1000, 720
+    """Hero (line-art): a gently curved parametric latent manifold (a wavy disk) drawn as a fine
+    wireframe. Functional data run across it as curves; a spatial field tints one region; geometric
+    data in three formats - a CAD line drawing (gear), a triangle-mesh wireframe (tooth) and a point
+    cloud (bunny) - float around it, each linked to its own point on the surface."""
+    W, H = 960, 600
     body = []
-    rng = np.random.default_rng(7)
+    R = rot(-1.08, 0.0, 0.42)
+    C0, SC = np.array([488.0, 305.0]), 210.0
+
+    def surf(r, th):
+        u, v = r * np.cos(th), r * np.sin(th)
+        return np.stack([1.25 * u, 1.25 * v,
+                         0.30 * np.sin(1.7 * u + 0.4) * np.cos(1.2 * v) + 0.12 * (v * v - u * u)], -1)
+
+    def scr(P):
+        q = np.atleast_2d(P) @ R.T
+        return C0[0] + SC * q[:, 0], C0[1] - SC * q[:, 1], q[:, 2]
 
     def poly(xs, ys):
         return " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
 
-    # --- centre: membrane-like surface --------------------------------------------------------
-    # translucent parametric surface: filled (u, v) cells plus iso-parametric lines, drawn large
-    # behind everything else (the icons may overlap it)
-    Rl = rot(-1.12, 0.0, 0.50)
-    probe = latent_points(*np.meshgrid(np.linspace(-1, 1, 41), np.linspace(-1, 1, 41), indexing="ij")) @ Rl.T
-    mn, mx = probe[..., :2].reshape(-1, 2).min(0), probe[..., :2].reshape(-1, 2).max(0)
-    SC = min(900 / (mx[0] - mn[0]), 600 / (mx[1] - mn[1]))
-    def lp(U_, V_):
-        q_ = latent_points(U_, V_) @ Rl.T
-        return 500 + SC * (q_[..., 0] - (mn[0] + mx[0]) / 2), 350 - SC * (q_[..., 1] - (mn[1] + mx[1]) / 2), q_[..., 2]
-    g_ = np.linspace(-1, 1, 41)
-    GX, GY, GZ = lp(*np.meshgrid(g_, g_, indexing="ij"))
-    cells = []
-    for i in range(40):
-        for j in range(40):
-            xs_ = [GX[i, j], GX[i + 1, j], GX[i + 1, j + 1], GX[i, j + 1]]
-            ys_ = [GY[i, j], GY[i + 1, j], GY[i + 1, j + 1], GY[i, j + 1]]
-            cells.append((GZ[i:i + 2, j:j + 2].mean(), poly(xs_, ys_)))
-    body.append(f'<g fill="{SOFT_ROSE}" fill-opacity="0.13">')
-    body += [f'<polygon points="{pts}"/>' for _, pts in sorted(cells)]
-    body.append('</g>')
-    fine = np.linspace(-1, 1, 161)
-    for k, c_ in enumerate(np.linspace(-1, 1, 21)):
-        edge = k in (0, 20)
-        for U_, V_ in ((np.full_like(fine, c_), fine), (fine, np.full_like(fine, c_))):
-            xs_, ys_, _ = lp(U_, V_)
-            body.append(f'<polyline points="{poly(xs_, ys_)}" fill="none" stroke="{WINE if edge else DUSTY_ROSE}" '
-                        f'stroke-opacity="{0.85 if edge else 0.55}" stroke-width="{1.8 if edge else 1.0}" stroke-linejoin="round"/>')
+    def depth_op(z, lo, hi):
+        zn = (z - lo) / (hi - lo + 1e-9)
+        return 0.18 + 0.55 * np.clip(zn, 0, 1)
 
-    # --- geometric data -----------------------------------------------------------------------
-    # hippocampus: shaded triangle mesh
-    vv, ff, nn = mesh(hippocampus, (-1.25, -0.75, -0.45), (1.0, 0.85, 0.65), 44)
-    img = render(vv, ff, nn, np.tile(rgb(SOFT_ROSE) * 0.85 + 255 * 0.15, (len(vv), 1)),
-                 rot(-0.55, 0.15, 0.1), 220, 150, pad=0.04, gloss=0.25, wire=0.07)
-    body.append(embed(img, 20, 34, 220, 150))
+    RMAX = 1.05
+    K = RMAX / 1.32          # radii below were laid out for a 1.32 extent
+    allz = scr(surf(np.linspace(0, RMAX, 30)[:, None], np.linspace(0, 2 * np.pi, 60)[None]).reshape(-1, 3))[2]
+    zlo, zhi = allz.min(), allz.max()
 
-    # dental model: point cloud
-    vv, _, _ = mesh(dental_arch, (-1.1, -0.7, -0.2), (1.1, 0.8, 0.4), 100)
-    P = vv[rng.choice(len(vv), 2600, replace=False)]
-    q = P @ rot(-0.60, 0.0, 0.0).T
-    bx, by, bw, bh = 24, 248, 200, 140
-    mn, mx = q[:, :2].min(0), q[:, :2].max(0)
-    sc = min(bw / (mx[0] - mn[0]), bh / (mx[1] - mn[1]))
-    zn = (q[:, 2] - q[:, 2].min()) / np.ptp(q[:, 2])
-    tooth = P[:, 2] > 0.07
+    def wire(rs, ths, colour, width):
+        x, y, z = scr(surf(rs, ths))
+        op = depth_op(z.mean(), zlo, zhi)
+        body.append(f'<polyline points="{poly(x, y)}" fill="none" stroke="{colour}" stroke-opacity="{op:.2f}" '
+                    f'stroke-width="{width}" stroke-linecap="round"/>')
+
+    rng = np.random.default_rng(4)
+
+    th = np.linspace(0, 2 * np.pi, 200)
+    # the manifold as a wireframe: a (u, v) grid clipped to the disk, plus its rim
+    def uv_line(us, vs, width=1.0):
+        r = np.hypot(us, vs); t = np.arctan2(vs, us)
+        for k in range(0, len(us) - 1, 20):
+            wire(r[k:k + 21], t[k:k + 21], DEEP_SLATE, width)
+    for g in np.linspace(-RMAX, RMAX, 17)[1:-1]:
+        half = math.sqrt(RMAX ** 2 - g ** 2)
+        sp = np.linspace(-half, half, 101)
+        uv_line(np.full_like(sp, g), sp)
+        uv_line(sp, np.full_like(sp, g))
+    for k in range(8):
+        seg = th[k * 25:(k + 1) * 25 + 1]
+        wire(np.full_like(seg, RMAX), seg, DEEP_SLATE, 1.6)
+
+    # sparse sample points on the manifold
+    for r, t in rng.uniform([0.1, 0], [1.25, 2 * np.pi], (22, 2)):
+        x, y, z = scr(surf(np.array([K * r]), np.array([t])))
+        body.append(f'<circle cx="{x[0]:.1f}" cy="{y[0]:.1f}" r="2.4" fill="{DEEP_SLATE}" '
+                    f'fill-opacity="{depth_op(z[0], zlo, zhi):.2f}"/>')
+
+    # --- four data formats around the manifold, each linked to its own point on it -------------
+    def link(x0, y0, r, t, col):
+        x, y, _ = scr(surf(np.array([K * r]), np.array([t])))
+        body.append(f'<path d="M{x0:.1f},{y0:.1f} L{x[0]:.1f},{y[0]:.1f}" stroke="{col}" stroke-opacity="0.6" '
+                    f'stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>')
+        body.append(f'<circle cx="{x[0]:.1f}" cy="{y[0]:.1f}" r="6" fill="{col}" stroke="#fff" stroke-width="2"/>')
+
+    def fit(q, box):
+        x, y, w, h = box
+        mn, mx = q[:, :2].min(0), q[:, :2].max(0)
+        sc = min(w / (mx[0] - mn[0]), h / (mx[1] - mn[1]))
+        return lambda p: (x + w / 2 + sc * (p[..., 0] - (mn[0] + mx[0]) / 2),
+                          y + h / 2 - sc * (p[..., 1] - (mn[1] + mx[1]) / 2))
+
+    def line3(P, tf, Rg, col, op, wdt=1.0):
+        xs, ys = tf(P @ Rg.T)
+        body.append(f'<polyline points="{poly(xs, ys)}" fill="none" stroke="{col}" stroke-opacity="{op:.2f}" '
+                    f'stroke-width="{wdt}" stroke-linecap="round"/>')
+
+    # (a) geometric data, surface mesh: a smooth closed shape drawn as a parametric wireframe
+    def blob(a_, b_):      # a_ in [0, pi], b_ in [0, 2pi)
+        rr = 1 + 0.07 * np.sin(2 * a_) * np.cos(2 * b_ + 0.5) + 0.06 * np.cos(a_)
+        return np.stack([1.15 * rr * np.sin(a_) * np.cos(b_), 0.85 * rr * np.sin(a_) * np.sin(b_),
+                         0.95 * rr * np.cos(a_)], -1)
+    Rb = rot(-1.25, 0.0, 0.5)
+    A, B = np.meshgrid(np.linspace(0, np.pi, 40), np.linspace(0, 2 * np.pi, 80))
+    tf = fit(blob(A, B).reshape(-1, 3) @ Rb.T, (46, 40, 150, 128))
+    def mesh_line(P):
+        xs, ys = tf(P @ Rb.T)
+        z = (P @ Rb.T)[:, 2]
+        for k in range(0, len(P) - 1, 6):
+            seg = slice(k, k + 7)
+            op = 0.18 + 0.5 * (z[seg].mean() + 1.2) / 2.4
+            body.append(f'<polyline points="{poly(xs[seg], ys[seg])}" fill="none" stroke="{DEEP_SLATE}" '
+                        f'stroke-opacity="{op:.2f}" stroke-width="0.9"/>')
+    for a_ in np.linspace(0, np.pi, 13)[1:-1]:
+        mesh_line(blob(np.full(97, a_), np.linspace(0, 2 * np.pi, 97)))
+    for b_ in np.linspace(0, 2 * np.pi, 25)[:-1]:
+        mesh_line(blob(np.linspace(0, np.pi, 49), np.full(49, b_)))
+    link(150, 168, 1.0, 2.55, DEEP_SLATE)
+
+    # (b) geometric data, point cloud: samples on a smooth surface of revolution (vase-like part)
+    n = 1600
+    h_ = rng.uniform(0, 1, n); t_ = rng.uniform(0, 2 * np.pi, n)
+    rr = 0.42 + 0.30 * np.sin(np.pi * (0.15 + 0.95 * h_)) ** 2 - 0.12 * h_ + 0.10 * np.exp(-((h_ - 0.92) / 0.06) ** 2)
+    P = np.stack([rr * np.cos(t_), rr * np.sin(t_), 1.5 * h_], -1)
+    Rp = rot(-1.35, 0.0, 0.4)
+    q = P @ Rp.T
+    tf = fit(q, (786, 34, 140, 136))
+    zn = (q[:, 2] - q[:, 2].min()) / (np.ptp(q[:, 2]) + 1e-9)
     for i in np.argsort(q[:, 2]):
-        x = bx + bw / 2 + sc * (q[i, 0] - (mn[0] + mx[0]) / 2)
-        y = by + bh / 2 - sc * (q[i, 1] - (mn[1] + mx[1]) / 2)
-        c = DEEP_SLATE if tooth[i] else DUSTY_ROSE
-        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.0" fill="{c}" fill-opacity="{0.25 + 0.65 * zn[i]:.2f}"/>')
+        x, y = tf(q[i])
+        body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.1" fill="{DEEP_SLATE}" fill-opacity="{0.2 + 0.7 * zn[i]:.2f}"/>')
+    link(800, 150, 1.05, 0.25, DEEP_SLATE)
 
-    # deviation field on a part: diverging colours over a smooth bean-shaped surface
-    vv, ff, nn = mesh(bean, (-1.1, -0.75, -0.55), (1.1, 0.75, 0.55), 70)
-    dev = (np.sin(3.0 * vv[:, 0] + 0.5) * np.cos(2.5 * vv[:, 1]) + 0.6 * vv[:, 2]) / 1.6
-    img = render(vv, ff, nn, ramp(0.5 + 0.5 * dev, DIVERGE), rot(-0.30, 0.0, 0.25), 165, 120, pad=0.05, gloss=0.25)
-    body.append(embed(img, 430, 578, 165, 120))
+    # (c) functional data, signals: three stacked time series sharing a time axis
+    bx, by, bw = 40, 440, 190
+    ts = np.linspace(0, 1, 160)
+    sigs = (0.55 * np.sin(2 * np.pi * 2.2 * ts) * np.exp(-1.2 * ts) + 0.18 * np.sin(2 * np.pi * 9 * ts),
+            0.5 * np.tanh(6 * (ts - 0.45)) + 0.12 * np.sin(2 * np.pi * 6 * ts),
+            0.45 * np.exp(-((ts - 0.35) / 0.08) ** 2) - 0.35 * np.exp(-((ts - 0.7) / 0.06) ** 2) + 0.08 * np.sin(2 * np.pi * 13 * ts))
+    for k, (sg, col) in enumerate(zip(sigs, (WINE, DUSTY_ROSE, WINE))):
+        y0 = by + 22 + 42 * k
+        body.append(f'<path d="M{bx},{y0} H{bx + bw}" stroke="{MIST}" stroke-width="0.8"/>')
+        body.append(f'<polyline points="{poly(bx + bw * ts, y0 - 30 * sg)}" fill="none" stroke="{col}" '
+                    f'stroke-width="1.6" stroke-linejoin="round" stroke-opacity="0.9"/>')
+    body.append(f'<path d="M{bx},{by - 4} V{by + 120}" stroke="{MIST}" stroke-width="0.8"/>')
+    link(bx + bw, by + 22, 1.15, 3.75, WINE)
 
-    # terrain: coloured height surface with a drawn grid
-    t = np.linspace(-1, 1, 91)
-    TU, TV = np.meshgrid(t, t, indexing="ij")
-    TZ = (0.42 * np.exp(-((TU - 0.3) ** 2 + (TV + 0.2) ** 2) / 0.12) + 0.28 * np.exp(-((TU + 0.45) ** 2 + (TV - 0.35) ** 2) / 0.08)
-          + 0.06 * np.sin(5 * TU + 1) * np.cos(4 * TV) + 0.03 * np.sin(11 * TU - 7 * TV))
-    tz = (TZ - TZ.min()) / np.ptp(TZ)
-    v, fc, nrm, col = grid_surface(TU, TV, TZ, ramp(tz, [DEEP_SLATE, MIST, "#EFE6DA", DUSTY_ROSE, WINE]), stripes=6, stripe_dark=0.85)
-    img = render(v, fc, nrm, col, rot(-1.0, 0.0, 0.7), 200, 145, pad=0.03, gloss=0.2)
-    body.append(embed(img, 590, 556, 200, 145))
-
-    # brain surface with an fMRI-like activation field
-    vv, ff, nn = mesh(brain, (-1.15, -0.8, -0.8), (1.1, 0.8, 0.8), 130)
-    x_, y_ = vv[:, 0], vv[:, 1]
-    act = (0.95 * np.exp(-((x_ - 0.05) ** 2 / 0.10 + (y_ + 0.05) ** 2 / 0.05))
-           + 0.55 * np.exp(-((x_ + 0.20 + 0.4 * y_) / 0.12) ** 2) * (y_ > 0)
-           + 0.35 * np.exp(-((x_ - 0.70) ** 2 + (y_ - 0.25) ** 2) / 0.05)
-           - 0.25 * np.exp(-((x_ + 0.65) ** 2 + (y_ - 0.10) ** 2) / 0.08))
-    vcol = ramp(np.clip(0.25 + 0.75 * act, 0, 1), [DEEP_SLATE, MIST, SOFT_ROSE, DUSTY_ROSE, WINE])
-    img = render(vv, ff, nn, vcol, rot(0.0, 0.0, 0.0), 190, 140, pad=0.04, gloss=0.3, light=[-0.3, 0.6, 0.75])
-    body.append(embed(img, 238, 566, 190, 140))
-
-    # dental surgical guide: shell with drill sleeves
-    vv, ff, nn = mesh(surgical_guide, (-1.1, -0.65, -0.25), (1.1, 0.85, 0.45), 110)
-    vcol = np.where((vv[:, 2] > 0.17)[:, None], rgb(DUSTY_ROSE), rgb(PALE_BLUE) * 0.9 + 255 * 0.1)
-    img = render(vv, ff, nn, vcol, rot(-0.85, 0.0, 0.0), 200, 150, pad=0.05, gloss=0.35)
-    body.append(embed(img, 22, 450, 200, 150))
-
-    # --- functional data ----------------------------------------------------------------------
-    # spatial field: gridded field on a tilted plane
+    # (d) functional data, spatial field: a gridded field on a tilted plane, with contour lines
     Rf = rot(-1.0, 0.0, -0.45)
     gx = np.linspace(-1, 1, 23)
+    def fld(x, y):
+        return (np.exp(-((x + 0.3) ** 2 + (y - 0.25) ** 2) / 0.18) - 0.8 * np.exp(-((x - 0.45) ** 2 + (y + 0.35) ** 2) / 0.12))
     corners = np.array([[-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0.0]])
-    qc = corners @ Rf.T
-    fx, fy, fw, fh = 786, 458, 190, 118
-    mn, mx = qc[:, :2].min(0), qc[:, :2].max(0)
-    sc = min(fw / (mx[0] - mn[0]), fh / (mx[1] - mn[1]))
-    def tf(P_):
-        q_ = P_ @ Rf.T
-        return fx + fw / 2 + sc * (q_[:, 0] - (mn[0] + mx[0]) / 2), fy + fh / 2 - sc * (q_[:, 1] - (mn[1] + mx[1]) / 2)
+    tf = fit(corners @ Rf.T, (742, 448, 190, 120))
     for i in range(len(gx) - 1):
         for j in range(len(gx) - 1):
             xm, ym = (gx[i] + gx[i + 1]) / 2, (gx[j] + gx[j + 1]) / 2
-            val = (math.exp(-((xm + 0.3) ** 2 + (ym - 0.25) ** 2) / 0.18)
-                   - 0.8 * math.exp(-((xm - 0.45) ** 2 + (ym + 0.35) ** 2) / 0.12))
-            c = ramp(0.5 + 0.5 * max(-1, min(1, val)), DIVERGE)
+            val = fld(xm, ym)
+            col = WINE if val > 0 else DEEP_SLATE
             cell = np.array([[gx[i], gx[j], 0], [gx[i + 1], gx[j], 0], [gx[i + 1], gx[j + 1], 0], [gx[i], gx[j + 1], 0]])
-            xs, ys = tf(cell)
-            hx_ = "#%02x%02x%02x" % tuple(int(round(k)) for k in c)
-            body.append(f'<polygon points="{poly(xs, ys)}" fill="{hx_}" stroke="{hx_}" stroke-width="0.4"/>')
-    xs, ys = tf(np.vstack([corners, corners[:1]]))
-    body.append(f'<polyline points="{poly(xs, ys)}" fill="none" stroke="{DEEP_SLATE}" stroke-opacity="0.5" stroke-width="1"/>')
+            xs, ys = tf(cell @ Rf.T)
+            op = 0.06 + 0.7 * min(1, abs(val))
+            body.append(f'<polygon points="{poly(xs, ys)}" fill="{col}" fill-opacity="{op:.2f}" '
+                        f'stroke="{col}" stroke-opacity="{op:.2f}" stroke-width="0.3"/>')
+    xs, ys = tf(np.vstack([corners, corners[:1]]) @ Rf.T)
+    body.append(f'<polyline points="{poly(xs, ys)}" fill="none" stroke="{DEEP_SLATE}" stroke-opacity="0.6" stroke-width="1"/>')
+    link(float(xs[3]) + 0, float(ys[3]), 1.0, 5.55, WINE)
 
-    # functional curves: a bundle of smooth curves and their mean
-    cx0, cy0, cw, ch = 784, 262, 196, 100
-    ts = np.linspace(0, 1, 120)
-    mean = 0.5 * np.sin(2 * np.pi * (ts * 0.9 + 0.1)) * np.exp(-0.6 * ts) + 0.15 * ts
-    for k in range(9):
-        a1, a2, sh = rng.normal(0, 0.12), rng.normal(0, 0.10), rng.normal(0, 0.04)
-        yk = mean * (1 + a1) + a2 * np.sin(np.pi * ts) + 0.08 * np.sin(2 * np.pi * (ts + sh) * 3) * rng.uniform(0.2, 0.6)
-        body.append(f'<polyline points="{poly(cx0 + cw * ts, cy0 + ch / 2 - ch * 0.75 * yk)}" fill="none" '
-                    f'stroke="{SOFT_ROSE}" stroke-width="1.1" stroke-opacity="0.85"/>')
-    body.append(f'<polyline points="{poly(cx0 + cw * ts, cy0 + ch / 2 - ch * 0.75 * mean)}" fill="none" '
-                f'stroke="{WINE}" stroke-width="2.4" stroke-linecap="round"/>')
-
-    # biosensing signals: ECG, PPG and EMG-like traces
-    sx0, sy0, sw = 786, 24, 190
-    tt = np.linspace(0, 1, 400)
-    def beat(x):        # one PQRST complex on [0, 1)
-        return (0.12 * np.exp(-((x - 0.18) / 0.035) ** 2) - 0.12 * np.exp(-((x - 0.36) / 0.012) ** 2)
-                + 1.0 * np.exp(-((x - 0.40) / 0.012) ** 2) - 0.22 * np.exp(-((x - 0.44) / 0.014) ** 2)
-                + 0.22 * np.exp(-((x - 0.66) / 0.05) ** 2))
-    ecg = beat((tt * 2.6) % 1)
-    ppg = 0.5 * (np.sin(2 * np.pi * 2.6 * tt - 1.2) + 0.35 * np.sin(4 * np.pi * 2.6 * tt - 0.4)) * 0.8
-    emg = rng.normal(0, 1, tt.size) * (0.08 + 0.55 * np.exp(-((tt - 0.35) / 0.08) ** 2) + 0.45 * np.exp(-((tt - 0.78) / 0.07) ** 2))
-    for k, (sg, c, amp, w_) in enumerate(((ecg, WINE, 36, 1.5), (ppg, DUSTY_ROSE, 18, 1.5), (emg, DEEP_SLATE, 14, 0.8))):
-        y0 = sy0 + 34 + 44 * k
-        body.append(f'<polyline points="{poly(sx0 + sw * tt, y0 - amp * sg)}" fill="none" stroke="{c}" '
-                    f'stroke-width="{w_}" stroke-linejoin="round" stroke-opacity="0.9"/>')
-
-    title = "Heterogeneous geometric and functional data around a shared latent surface"
-    desc = ("A peaked, membrane-like coloured surface stands for a shared latent representation. Around it are "
-            "geometric data - a hippocampus surface mesh, a dental-arch point cloud, a dental surgical guide, a "
-            "deviation field on a part and a coloured terrain surface - and functional data - a brain surface with "
-            "an fMRI-like activation field, a spatial field, a bundle of functional curves and "
-            "biosensing signals (ECG, PPG and EMG-like traces).")
+    title = "Geometric and functional data on a curved latent manifold"
+    desc = ("Line drawing of a gently curved parametric surface standing for a latent manifold. Around it, four "
+            "kinds of data are each linked to a point on the surface: a wireframe surface mesh and a point cloud "
+            "(geometric data), and a set of time-series signals and a gridded spatial field (functional data).")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">\n'
             f'<title id="t">{title}</title>\n<desc id="d">{desc}</desc>\n' + "\n".join(body) + "\n</svg>\n")
 
