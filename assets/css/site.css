@@ -275,6 +275,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .hero__figure { margin: 0 clamp(-80px, -4vw, 0px) 0 0; position: relative; }
 .hero__art { position: relative; width: 100%; aspect-ratio: 16 / 9; }
 .hero__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+@media (min-width: 1081px) {   /* the manifold fades out at its edges, so it can extend past its column */
+  .hero__art img { transform: scale(1.32); transform-origin: 46% 62%; }
+}
 .figure-note { margin: 10px 0 0; font-size: .74rem; color: var(--muted); }
 
 /* 6b. Vision --------------------------------------------------------------- */

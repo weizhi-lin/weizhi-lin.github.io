@@ -49,7 +49,7 @@ PARAMS = {
     # low-frequency undulation with incommensurate frequencies (no visible periodicity)
     "undulation": {"amp": 0.07, "kx": 0.83, "ky": 1.17, "phase": 0.6, "tilt": 0.035},
     # window alpha = exp(-(x/a)^p - (y/b)^p) * smooth taper to 0 at the domain edge
-    "window": {"a": 2.35, "b": 1.42, "power": 4, "taper": 0.25},
+    "window": {"a": 2.45, "b": 1.50, "power": 6, "taper": 0.25},
     # camera: azimuth about z, elevation above the xy-plane, perspective distance
     "camera": {"azimuth_deg": -28.0, "elevation_deg": 26.0, "distance": 9.0,
                "fill_width": 1.0, "fit_alpha": 0.002,   # fit the alpha > 0.002 footprint to the width
@@ -60,8 +60,8 @@ PARAMS = {
 
 VARIANTS = {
     # surface: colour mode + peak opacity; grid: colour(s) + peak opacity
-    "minimal": {"surface": "flat", "surface_alpha": 0.38, "shade": 0.50,
-                "grid_colors": ["deep_slate"], "grid_alpha": 0.40},
+    "minimal": {"surface": "flat", "surface_alpha": 0.40, "shade": 0.35, "lighten": 0.40,
+                "grid_colors": ["deep_slate"], "grid_alpha": 0.55, "grid_width": 1.5},
     "gradient": {"surface": "height", "surface_alpha": 0.52, "shade": 0.85,
                  "grid_colors": ["deep_slate"], "grid_alpha": 0.34},
     "wireframe": {"surface": "flat", "surface_alpha": 0.08, "shade": 0.4,
@@ -228,11 +228,13 @@ def shade_variant(buf, v, p=PARAMS):
     else:
         base = np.broadcast_to(hex_rgb("pale_blue") * 0.8 + hex_rgb("mist_blue") * 0.2, buf["N"].shape)
     surf_rgb = np.clip(base * shade[..., None], 0, 1)
+    surf_rgb = surf_rgb * (1 - v.get("lighten", 0.0)) + v.get("lighten", 0.0)   # mix towards white
     surf_a = buf["alpha"] * v["surface_alpha"]
 
     g = p["grid"]
-    cov = np.maximum(grid_coverage(buf["X"], g["spacing"], g["width_px"] * ss),
-                     grid_coverage(buf["Y"], g["spacing"], g["width_px"] * ss)) * buf["cover"]
+    gw = v.get("grid_width", g["width_px"]) * ss
+    cov = np.maximum(grid_coverage(buf["X"], g["spacing"], gw),
+                     grid_coverage(buf["Y"], g["spacing"], gw)) * buf["cover"]
     if len(v["grid_colors"]) == 1:
         grid_rgb = np.broadcast_to(hex_rgb(v["grid_colors"][0]), surf_rgb.shape)
     else:                                              # blue -> burgundy across the surface (by x)
@@ -308,7 +310,7 @@ def grid_svg(v, p=PARAMS, chunk=6):
             out.append(f'<polyline points="{pts}" stroke="{hexc}" stroke-opacity="{a_:.3f}"/>')
     W, H = im["width"], im["height"]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">\n'
-            f'<g fill="none" stroke-width="{g["width_px"]:.2f}" stroke-linecap="round" stroke-linejoin="round">\n'
+            f'<g fill="none" stroke-width="{v.get("grid_width", g["width_px"]):.2f}" stroke-linecap="round" stroke-linejoin="round">\n'
             + "\n".join(out) + "\n</g>\n</svg>\n")
 
 

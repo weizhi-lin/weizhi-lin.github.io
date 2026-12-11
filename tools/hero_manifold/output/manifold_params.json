@@ -48,9 +48,9 @@
       "tilt": 0.035
     },
     "window": {
-      "a": 2.35,
-      "b": 1.42,
-      "power": 4,
+      "a": 2.45,
+      "b": 1.5,
+      "power": 6,
       "taper": 0.25
     },
     "camera": {
@@ -78,12 +78,14 @@
   "variants": {
     "minimal": {
       "surface": "flat",
-      "surface_alpha": 0.38,
-      "shade": 0.5,
+      "surface_alpha": 0.4,
+      "shade": 0.35,
+      "lighten": 0.4,
       "grid_colors": [
         "deep_slate"
       ],
-      "grid_alpha": 0.4
+      "grid_alpha": 0.55,
+      "grid_width": 1.5
     },
     "gradient": {
       "surface": "height",
