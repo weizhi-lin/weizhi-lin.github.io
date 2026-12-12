@@ -89,8 +89,28 @@ nav: home
   </div>
 </section>
 
-<!-- D. Selected research ---------------------------------------------- -->
-<section class="section section--soft" aria-labelledby="projects-title">
+<!-- D. Applications ---------------------------------------------------- -->
+<section class="section section--soft" aria-labelledby="apps-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Applications</p>
+      <h2 id="apps-title">Where the methods are applied</h2>
+      <p>The methods are developed for problems that share the same structure, limited independent units, rich observations per unit, and meaningful differences across units. They are applied in several application domains.</p>
+    </div>
+    <div class="app-grid">
+      {%- for a in r.applications %}
+      <div class="app">
+        {% include icon.html name=a.icon class="app__icon" %}
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.text }}</p>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- E. Selected research ---------------------------------------------- -->
+<section class="section" aria-labelledby="projects-title">
   <div class="container">
     <div class="section-head section-head--row">
       <div>
@@ -103,25 +123,6 @@ nav: home
     <div class="project-grid">
       {%- for p in r.projects %}
       {% include project-card.html project=p %}
-      {%- endfor %}
-    </div>
-  </div>
-</section>
-
-<!-- E. Applications ---------------------------------------------------- -->
-<section class="section section--tight" aria-labelledby="apps-title">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Applications</p>
-      <h2 id="apps-title">Where the methods are applied</h2>
-    </div>
-    <div class="app-grid">
-      {%- for a in r.applications %}
-      <div class="app">
-        {% include icon.html name=a.icon class="app__icon" %}
-        <h3>{{ a.title }}</h3>
-        <p>{{ a.text }}</p>
-      </div>
       {%- endfor %}
     </div>
   </div>
