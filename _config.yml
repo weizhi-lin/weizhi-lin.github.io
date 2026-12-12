@@ -33,7 +33,8 @@ hero_image_alt: "A large, curving surface drawn as a dense coordinate grid, stan
 
 # Student recruitment links (used on the homepage, lab page and footer)
 lab_flyer: /assets/files/TI-Lab_WeizhiLin_Fall2026.pdf
-research_form: https://forms.gle/BchCf2Q5z1SqpaN47
+research_form: https://forms.gle/qk55s3U535uvxodj8   # research group (Twin Intelligence Lab) interest form
+project_form: https://forms.gle/7QHDtcJHoKpC2L9G7    # capstone / final-year project (ISE 298) application form
 
 
 # Google Analytics 4 measurement ID (loaded only in production builds)
