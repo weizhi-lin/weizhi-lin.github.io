@@ -54,12 +54,13 @@ nav: home
       <p class="vision__question">How can we develop reliable and <span>individualized</span> models when observations are complex, heterogeneous, and difficult to collect?</p>
     </div>
     <div class="vision__body">
-      <p>I develop statistical and machine-learning methods for two kinds of data:</p>
+      <p>I develop statistical and machine-learning methods for:</p>
       <ul class="vision__defs">
-        <li><strong>Geometric data</strong>: 3D shapes, meshes, and point clouds, such as a scanned tooth or a brain surface.</li>
-        <li><strong>Functional data</strong>: each observation is a whole curve, surface, or field over time or space, not just a few numbers. Examples are a sensing signal over time or a temperature field over terrain.</li>
+        <li><strong>Geometric data:</strong> 3D shapes, surface meshes, and point clouds. In particular, <strong>manifold data</strong>—observations that lie on or take values in curved, low-dimensional spaces. Examples include shape spaces, brain surfaces, and engineered product surfaces, where intrinsic distances, curvature, and topology are important.</li>
+        <li><strong>Functional data:</strong> complete curves, surfaces, or fields that vary over time or space. Examples include sensing signals, temperature fields over terrain, and measurements defined on anatomical surfaces.</li>
       </ul>
-      <p>My methods use this structure, together with domain knowledge, to learn what related people or products share and what makes each one different.</p>
+      <p>These categories can overlap. For example, a scalar field on a brain mesh is functional data defined over a geometric or manifold domain.</p>
+      <p>My methods combine these intrinsic structures with domain knowledge to identify what related observations share, how they differ, and which features are meaningful for scientific comparison, prediction, and anomaly detection.</p>
       <div class="callout">
         {% include icon.html name="samples" class="callout__icon" %}
         <div>
