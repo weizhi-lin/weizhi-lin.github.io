@@ -49,7 +49,7 @@ Students may gain:
 - Opportunities to deploy methods on real-world engineering problems
 
 <div class="cta-panel" markdown="1">
-If you are interested in joining the Twin Intelligence Lab, please complete the application <a href="https://forms.gle/1Z3GpYdaY8ar4r1H7" target="_blank" rel="noopener">form</a>. 
+If you are interested in joining the Twin Intelligence Lab, please complete the application <a href="{{ site.research_form }}" target="_blank" rel="noopener">form</a>. 
 
 <div class="btn-row">
   <a class="btn btn--ghost btn--sm" href="{{ site.lab_flyer | relative_url }}" target="_blank" rel="noopener">{% include icon.html name="doc" %}Student Research Opportunities Flyer</a>

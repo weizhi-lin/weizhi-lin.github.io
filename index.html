@@ -21,26 +21,27 @@ nav: home
     <figure class="hero__figure">
       <div class="hero__art">
         {%- assign h = '/assets/img/hero/' | relative_url -%}
-        <img class="hero__manifold" src="{{ site.hero_image | relative_url }}" alt="{{ site.hero_image_alt | escape }}" width="2000" height="1500" fetchpriority="high">
+        {%- assign v = site.time | date: '%s' -%}
+        <img class="hero__manifold" src="{{ site.hero_image | relative_url }}?v={{ v }}" alt="{{ site.hero_image_alt | escape }}" width="2000" height="1500" fetchpriority="high">
         <picture>
-          <source srcset="{{ h }}hero-brain-still.webp" media="(prefers-reduced-motion: reduce)">
-          <img class="hero__icon hero__icon--brain" src="{{ h }}hero-brain.webp" alt="" width="287" height="355">
+          <source srcset="{{ h }}hero-brain-still.webp?v={{ v }}" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--brain" src="{{ h }}hero-brain.webp?v={{ v }}" alt="" width="287" height="355">
         </picture>
         <picture>
-          <source srcset="{{ h }}hero-signals-still.webp" media="(prefers-reduced-motion: reduce)">
-          <img class="hero__icon hero__icon--signals" src="{{ h }}hero-signals.webp" alt="" width="780" height="345">
+          <source srcset="{{ h }}hero-signals-still.webp?v={{ v }}" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--signals" src="{{ h }}hero-signals.webp?v={{ v }}" alt="" width="780" height="345">
         </picture>
         <picture>
-          <source srcset="{{ h }}hero-hippocampus-still.webp" media="(prefers-reduced-motion: reduce)">
-          <img class="hero__icon hero__icon--hippocampus" src="{{ h }}hero-hippocampus.webp" alt="" width="276" height="450">
+          <source srcset="{{ h }}hero-hippocampus-still.webp?v={{ v }}" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--hippocampus" src="{{ h }}hero-hippocampus.webp?v={{ v }}" alt="" width="276" height="450">
         </picture>
         <picture>
-          <source srcset="{{ h }}hero-terrain-map-still.webp" media="(prefers-reduced-motion: reduce)">
-          <img class="hero__icon hero__icon--terrain-map" src="{{ h }}hero-terrain-map.webp" alt="" width="330" height="330">
+          <source srcset="{{ h }}hero-terrain-map-still.webp?v={{ v }}" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--terrain-map" src="{{ h }}hero-terrain-map.webp?v={{ v }}" alt="" width="330" height="330">
         </picture>
-        <img class="hero__icon hero__icon--design" src="{{ h }}hero-dental-design.webp" alt="" width="452" height="238">
-        <img class="hero__icon hero__icon--scan" src="{{ h }}hero-dental-scan.webp" alt="" width="453" height="238">
-        <img class="hero__icon hero__icon--deviation" src="{{ h }}hero-dental-deviation.webp" alt="" width="452" height="237">
+        <img class="hero__icon hero__icon--design" src="{{ h }}hero-dental-design.webp?v={{ v }}" alt="" width="452" height="238">
+        <img class="hero__icon hero__icon--scan" src="{{ h }}hero-dental-scan.webp?v={{ v }}" alt="" width="453" height="238">
+        <img class="hero__icon hero__icon--deviation" src="{{ h }}hero-dental-deviation.webp?v={{ v }}" alt="" width="452" height="237">
       </div>
     </figure>
   </div>
@@ -56,7 +57,7 @@ nav: home
         {% include icon.html name="samples" class="callout__icon" %}
         <div>
           <h3>Small samples, rich data</h3>
-          <p>One scan can hold millions of points, yet only a few people or objects may be measured. My methods are built for this setting.</p>
+          <p>One scan can hold millions of points, yet only a few people or objects may be measured.</p>
         </div>
       </div>
     </div>
