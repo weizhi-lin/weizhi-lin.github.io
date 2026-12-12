@@ -27,8 +27,8 @@ lang: en
 # (output/manifold_minimal.png, converted to WebP). Data icons will be added around it.
 # To swap the artwork, add the file (SVG, or PNG/WebP at least 1920 px wide, 16:9) to
 # assets/img/ and point hero_image at it.
-hero_image: /assets/img/illustrations/hero-manifold.webp
-hero_image_alt: "A smooth, gently curved surface with a fine coordinate grid, standing for a latent representation space. Around it: a brain surface with a colour field, a hippocampus surface mesh, biosensing signals, a shaded terrain height map, and a dental model shown as its design, a point-cloud scan and a surface-deviation map."
+hero_image: /assets/img/illustrations/hero-sheet.webp
+hero_image_alt: "A large, curving surface drawn as a dense coordinate grid, standing for a latent representation space. Around it: a brain surface with a colour field, a hippocampus surface mesh, biosensing signals, a shaded terrain height map, and a dental model shown as its design, a point-cloud scan and a surface-deviation map."
 
 
 # Student recruitment links (used on the homepage, lab page and footer)

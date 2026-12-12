@@ -186,7 +186,7 @@ def rasterize(P, N, tris, sx, sy, sz, W, H):
 def render_buffers(p=PARAMS):
     P, N, tris, max_slope = make_mesh(p)
     el = p["camera"]["elevation_deg"]
-    assert max_slope < el, f"surface would fold over itself: slope {max_slope:.1f} >= elevation {el}"
+    assert p.get("allow_fold") or max_slope < el, f"surface would fold over itself: slope {max_slope:.1f} >= elevation {el}"
     im = p["image"]
     W, H = im["width"] * im["supersample"], im["height"] * im["supersample"]
     sx, sy, sz = camera(P, p)(P)
@@ -205,6 +205,7 @@ def grid_coverage(C, spacing, width_px):
     """Anti-aliased coverage of iso-lines C = k * spacing, constant on-screen width."""
     gy, gx = np.gradient(C)
     fw = np.hypot(gx, gy) + 1e-9               # coordinate units per pixel
+    fw = np.minimum(fw, np.percentile(fw, 99))  # occlusion edges (folded sheet): no jump artefacts
     d = np.abs((C / spacing + 0.5) % 1.0 - 0.5) * spacing / fw   # distance to line, pixels
     return np.clip(width_px / 2 + 0.5 - d, 0, 1)
 

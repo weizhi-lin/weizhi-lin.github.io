@@ -65,6 +65,22 @@ All parameters are in `PARAMS` and `VARIANTS` near the top of the script.
 If you make the surface steeper or lower the camera, the script stops with a message
 when the slope would exceed the elevation (the surface would start to hide part of itself).
 
+## Hero background sheet (current)
+
+The hero now uses a larger, curvier version of the surface drawn as a dense grid only (no surface
+colour): `generate_sheet.py` reuses the renderer above with its own parameters (`SHEET`, `STYLE`)
+and a 4:3 image that fills the hero figure box.
+
+```bash
+python3 tools/hero_manifold/generate_sheet.py    # writes output/manifold_sheet.png (about 15 s)
+```
+
+Then convert it for the site (`assets/img/illustrations/hero-sheet.webp`, WebP quality 85).
+Grid density is `grid.spacing` (smaller = denser), curvature is the `gaussians` amplitudes, and
+line strength is `STYLE["grid_alpha"]`. Because this sheet is steep enough to hide parts of itself,
+it sets `allow_fold`, and the z-buffer keeps only the nearest layer. The earlier Variant A image
+(`hero-manifold.webp`) is kept in the repository, so `_config.yml` can point back to it.
+
 ## Hero icons
 
 The data illustrations around the manifold (brain surface, hippocampus mesh, biosensing signals, terrain height map,

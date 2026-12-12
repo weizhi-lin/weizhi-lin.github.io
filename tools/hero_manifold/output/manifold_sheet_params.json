@@ -1,0 +1,88 @@
+{
+  "params": {
+    "image": {
+      "width": 2000,
+      "height": 1500,
+      "supersample": 2
+    },
+    "domain": {
+      "x": [
+        -3.6,
+        3.6
+      ],
+      "y": [
+        -2.6,
+        2.6
+      ],
+      "nx": 361,
+      "ny": 261
+    },
+    "gaussians": [
+      [
+        1.45,
+        1.7,
+        1.15,
+        1.05,
+        0.9
+      ],
+      [
+        -0.85,
+        0.15,
+        -0.1,
+        1.0,
+        0.95
+      ],
+      [
+        0.8,
+        -2.15,
+        -1.05,
+        0.95,
+        0.85
+      ]
+    ],
+    "undulation": {
+      "amp": 0.16,
+      "kx": 1.25,
+      "ky": 0.95,
+      "phase": 0.9,
+      "tilt": 0.12
+    },
+    "window": {
+      "a": 3.05,
+      "b": 2.05,
+      "power": 6,
+      "taper": 0.3
+    },
+    "camera": {
+      "azimuth_deg": -32.0,
+      "elevation_deg": 38.0,
+      "distance": 10.0,
+      "fill_width": 1.0,
+      "fit_alpha": 0.002,
+      "center_y": 0.5
+    },
+    "light": {
+      "direction": [
+        -0.35,
+        -0.55,
+        0.85
+      ],
+      "ambient": 0.62,
+      "diffuse": 0.38
+    },
+    "grid": {
+      "spacing": 0.12,
+      "width_px": 1.6
+    },
+    "allow_fold": true
+  },
+  "style": {
+    "surface": "flat",
+    "surface_alpha": 0.0,
+    "shade": 0.0,
+    "grid_colors": [
+      "deep_slate"
+    ],
+    "grid_alpha": 0.5
+  }
+}
