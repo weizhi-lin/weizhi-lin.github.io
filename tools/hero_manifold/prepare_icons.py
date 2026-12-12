@@ -1,10 +1,12 @@
 """Prepare the hero icons (data illustrations made by Weizhi Lin) for the website.
 
 Inputs in icons_src/ (the original files, unchanged):
-  brain.webp    brain surface with a colour field      (white background)
+  brain_fmri.gif           brain surface, fMRI-like colour field changing over time (white bg)
+  terrain_temperature.gif  terrain height map, temperature field changing over time  (white bg)
+  brain.webp    still brain surface (earlier version, not used at present)
   terrain.webp  terrain geometry                        (not used on the site at present)
   hippocampus.gif   hippocampus surface mesh, rotating (white background)
-  terrain_map.webp  shaded terrain height map            (white background)
+  terrain_map.webp  still terrain height map (earlier version, not used at present)
   dental.webp   dental model: design / scan / deviation (transparent, with labels)
   signals.gif   biosensing signals, animated            (white background)
 
@@ -96,11 +98,42 @@ def save(rgba, name):
     print(f"{name:28s} {rgba.shape[1]}x{rgba.shape[0]}  {os.path.getsize(path) / 1024:.0f} KB")
 
 
+def animated_cutout(name, out, step=3, fade=0.0, pad=8, scale=0.8):
+    """GIF on white -> transparent animated WebP + still. One alpha mask (union over frames) and
+    one crop for every frame, so the outline stays put while the colour field changes."""
+    gif = Image.open(os.path.join(SRC, name))
+    keep = list(range(0, gif.n_frames, step))
+    rgb = []
+    for k in keep:
+        gif.seek(k)
+        rgb.append(np.asarray(gif.convert("RGB")))
+    obj = np.any([~background_mask(f) for f in rgb], axis=0)
+    m = Image.fromarray(obj.astype(np.uint8) * 255, "L").filter(ImageFilter.MinFilter(3))
+    a = np.asarray(m.filter(ImageFilter.GaussianBlur(FEATHER))).astype(float) / 255
+    ys, xs = np.where(a > 3 / 255)
+    box = (slice(max(0, ys.min() - pad), ys.max() + pad + 1), slice(max(0, xs.min() - pad), xs.max() + pad + 1))
+    frames = []
+    for f in rgb:
+        rgba = np.dstack([decontaminate(f.astype(float), a), a * 255]).astype(np.uint8)[box]
+        if fade:
+            rgba = edge_fade(rgba, left=fade, right=fade, top=fade, bottom=fade)
+        fr = Image.fromarray(rgba, "RGBA")
+        if scale != 1:
+            fr = fr.resize((round(fr.width * scale), round(fr.height * scale)), Image.LANCZOS)
+        frames.append(fr)
+    path = os.path.join(OUT, out + ".webp")
+    frames[0].save(path, "WEBP", save_all=True, append_images=frames[1:],
+                   duration=gif.info.get("duration", 80) * step, loop=0,
+                   quality=72, alpha_quality=80, method=4)
+    print(f"{out + '.webp':28s} {frames[0].width}x{frames[0].height}  {len(frames)} frames  "
+          f"{os.path.getsize(path) / 1024:.0f} KB")
+    save(np.asarray(frames[0]), out + "-still.webp")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
 
-    brain = np.asarray(Image.open(os.path.join(SRC, "brain.webp")).convert("RGB"))
-    save(trim(cut_out(brain)), "hero-brain.webp")
+    animated_cutout("brain_fmri.gif", "hero-brain")
 
     # hippocampus: a few rotating views -> animated WebP on one shared crop, plus a still frame
     gif = Image.open(os.path.join(SRC, "hippocampus.gif"))
@@ -120,8 +153,7 @@ def main():
     save(np.asarray(frames[0]), "hero-hippocampus-still.webp")
 
     # terrain height map: a square tile; soften all four sides so it has no hard frame
-    tmap = np.asarray(Image.open(os.path.join(SRC, "terrain_map.webp")).convert("RGB"))
-    save(edge_fade(trim(cut_out(tmap), pad=0), left=.16, right=.16, top=.16, bottom=.16), "hero-terrain-map.webp")
+    animated_cutout("terrain_temperature.gif", "hero-terrain-map", fade=0.16, pad=0)
 
     dental = np.asarray(Image.open(os.path.join(SRC, "dental.webp")).convert("RGBA"))
     body = dental[150:560]                                  # drop the labels above the models

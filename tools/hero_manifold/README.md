@@ -85,16 +85,19 @@ it sets `allow_fold`, and the z-buffer keeps only the nearest layer. The earlier
 
 The data illustrations around the manifold (brain surface, hippocampus mesh, biosensing signals, terrain height map,
 dental design, scan and surface deviation) are Weizhi Lin's own images, kept unchanged in `icons_src/`
-(`terrain.webp` is kept there too but is no longer used).
+(`terrain.webp`, `terrain_map.webp` and `brain.webp` are earlier stills, kept but no longer used;
+the brain and terrain map now come from `brain_fmri.gif` and `terrain_temperature.gif`).
 `prepare_icons.py` turns them into the files the website uses:
 
 ```bash
-python3 tools/hero_manifold/prepare_icons.py     # writes assets/img/hero/*.webp (about 20 s)
+python3 tools/hero_manifold/prepare_icons.py     # writes assets/img/hero/*.webp (about 1 min)
 ```
 
 It removes the white backgrounds (only white connected to the image border, so highlights inside
 a shape are kept), softens each outer boundary, crops the labels off the dental panel, and
-converts the signals GIF to a transparent animated WebP plus a still frame, which is shown to
+converts each GIF (signals, hippocampus, brain fMRI, terrain temperature) to a transparent
+animated WebP plus a still frame (the brain and terrain GIFs use every 3rd frame at 80% size to keep
+the files near 0.5 MB), which is shown to
 visitors who turn off animations.
 
 On the page, the hero is layered HTML: the manifold image plus one `<img>` per icon

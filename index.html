@@ -22,7 +22,10 @@ nav: home
       <div class="hero__art">
         {%- assign h = '/assets/img/hero/' | relative_url -%}
         <img class="hero__manifold" src="{{ site.hero_image | relative_url }}" alt="{{ site.hero_image_alt | escape }}" width="2000" height="1500" fetchpriority="high">
-        <img class="hero__icon hero__icon--brain" src="{{ h }}hero-brain.webp" alt="" width="358" height="444">
+        <picture>
+          <source srcset="{{ h }}hero-brain-still.webp" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--brain" src="{{ h }}hero-brain.webp" alt="" width="287" height="355">
+        </picture>
         <picture>
           <source srcset="{{ h }}hero-signals-still.webp" media="(prefers-reduced-motion: reduce)">
           <img class="hero__icon hero__icon--signals" src="{{ h }}hero-signals.webp" alt="" width="780" height="345">
@@ -31,7 +34,10 @@ nav: home
           <source srcset="{{ h }}hero-hippocampus-still.webp" media="(prefers-reduced-motion: reduce)">
           <img class="hero__icon hero__icon--hippocampus" src="{{ h }}hero-hippocampus.webp" alt="" width="276" height="450">
         </picture>
-        <img class="hero__icon hero__icon--terrain-map" src="{{ h }}hero-terrain-map.webp" alt="" width="413" height="413">
+        <picture>
+          <source srcset="{{ h }}hero-terrain-map-still.webp" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--terrain-map" src="{{ h }}hero-terrain-map.webp" alt="" width="330" height="330">
+        </picture>
         <img class="hero__icon hero__icon--design" src="{{ h }}hero-dental-design.webp" alt="" width="452" height="238">
         <img class="hero__icon hero__icon--scan" src="{{ h }}hero-dental-scan.webp" alt="" width="453" height="238">
         <img class="hero__icon hero__icon--deviation" src="{{ h }}hero-dental-deviation.webp" alt="" width="452" height="237">
