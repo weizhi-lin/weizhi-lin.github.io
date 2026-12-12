@@ -67,8 +67,9 @@ when the slope would exceed the elevation (the surface would start to hide part 
 
 ## Hero icons
 
-The data illustrations around the manifold (brain surface, biosensing signals, terrain, dental
-scan and surface deviation) are Weizhi Lin's own images, kept unchanged in `icons_src/`.
+The data illustrations around the manifold (brain surface, biosensing signals, dental
+design, scan and surface deviation) are Weizhi Lin's own images, kept unchanged in `icons_src/`
+(`terrain.webp` is kept there too but is no longer used).
 `prepare_icons.py` turns them into the files the website uses:
 
 ```bash

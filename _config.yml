@@ -28,7 +28,7 @@ lang: en
 # To swap the artwork, add the file (SVG, or PNG/WebP at least 1920 px wide, 16:9) to
 # assets/img/ and point hero_image at it.
 hero_image: /assets/img/illustrations/hero-manifold.webp
-hero_image_alt: "A smooth, gently curved surface with a fine coordinate grid, standing for a latent representation space. Around it: a brain surface with a colour field, biosensing signals, terrain geometry, and a dental model shown as its design, a point-cloud scan and a surface-deviation map."
+hero_image_alt: "A smooth, gently curved surface with a fine coordinate grid, standing for a latent representation space. Around it: a brain surface with a colour field, biosensing signals, and a dental model shown as its design, a point-cloud scan and a surface-deviation map."
 
 
 # Student recruitment links (used on the homepage, lab page and footer)

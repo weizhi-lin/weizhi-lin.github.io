@@ -2,7 +2,7 @@
 
 Inputs in icons_src/ (the original files, unchanged):
   brain.webp    brain surface with a colour field      (white background)
-  terrain.webp  terrain geometry                        (white background)
+  terrain.webp  terrain geometry                        (not used on the site at present)
   dental.webp   dental model: design / scan / deviation (transparent, with labels)
   signals.gif   biosensing signals, animated            (white background)
 
@@ -99,9 +99,6 @@ def main():
 
     brain = np.asarray(Image.open(os.path.join(SRC, "brain.webp")).convert("RGB"))
     save(trim(cut_out(brain)), "hero-brain.webp")
-
-    terrain = np.asarray(Image.open(os.path.join(SRC, "terrain.webp")).convert("RGB"))
-    save(trim(edge_fade(cut_out(terrain), left=0.10, right=0.10)), "hero-terrain.webp")
 
     dental = np.asarray(Image.open(os.path.join(SRC, "dental.webp")).convert("RGBA"))
     body = dental[150:560]                                  # drop the labels above the models
