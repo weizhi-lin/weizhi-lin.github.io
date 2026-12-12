@@ -414,11 +414,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .news-list--compact .news-item__text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* 7. Inner pages & prose --------------------------------------------------- */
-.page-head { padding: clamp(44px, 6vw, 76px) 0 clamp(28px, 4vw, 40px); background: linear-gradient(180deg, var(--white) 0, var(--surface-soft) 30%, var(--surface-soft) 60%, var(--white) 100%); }
+.page-head { padding: clamp(44px, 6vw, 76px) 0 clamp(14px, 2vw, 22px); background: linear-gradient(180deg, var(--white) 0, var(--surface-soft) 30%, var(--surface-soft) 60%, var(--white) 100%); }
 .page-head h1 { font-size: clamp(2.2rem, 4.4vw, 3.2rem); margin-bottom: .2em; }
 .page-head__lead { font: 400 clamp(1.1rem, 1.8vw, 1.32rem)/1.45 var(--font-display); color: var(--text); max-width: 60ch; margin: 0; }
 .page-head .btn-row { margin-top: 22px; }
-.page-body { padding: clamp(40px, 5vw, 64px) 0 var(--section); }
+.page-body { padding: clamp(12px, 2vw, 24px) 0 var(--section); }
+.prose > :first-child, .prose > :first-child > :first-child { margin-top: 0; }   /* no extra gap under the page title */
 .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 40px; padding: 0; list-style: none; }
 .toc--spaced { margin-top: 40px; }
 .toc a {
