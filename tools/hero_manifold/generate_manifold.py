@@ -201,11 +201,12 @@ def render_buffers(p=PARAMS):
 # --------------------------------------------------------------------------------------------
 # 4. Shading, grid, compositing
 # --------------------------------------------------------------------------------------------
-def grid_coverage(C, spacing, width_px):
+def grid_coverage(C, spacing, width_px, clamp=False):
     """Anti-aliased coverage of iso-lines C = k * spacing, constant on-screen width."""
     gy, gx = np.gradient(C)
     fw = np.hypot(gx, gy) + 1e-9               # coordinate units per pixel
-    fw = np.minimum(fw, np.percentile(fw, 99))  # occlusion edges (folded sheet): no jump artefacts
+    if clamp:                                  # folded sheet: no jump artefacts at occlusion edges
+        fw = np.minimum(fw, np.percentile(fw, 99))
     d = np.abs((C / spacing + 0.5) % 1.0 - 0.5) * spacing / fw   # distance to line, pixels
     return np.clip(width_px / 2 + 0.5 - d, 0, 1)
 
@@ -234,8 +235,9 @@ def shade_variant(buf, v, p=PARAMS):
 
     g = p["grid"]
     gw = v.get("grid_width", g["width_px"]) * ss
-    cov = np.maximum(grid_coverage(buf["X"], g["spacing"], gw),
-                     grid_coverage(buf["Y"], g["spacing"], gw)) * buf["cover"]
+    fold = bool(p.get("allow_fold"))
+    cov = np.maximum(grid_coverage(buf["X"], g["spacing"], gw, fold),
+                     grid_coverage(buf["Y"], g["spacing"], gw, fold)) * buf["cover"]
     if len(v["grid_colors"]) == 1:
         grid_rgb = np.broadcast_to(hex_rgb(v["grid_colors"][0]), surf_rgb.shape)
     else:                                              # blue -> burgundy across the surface (by x)
