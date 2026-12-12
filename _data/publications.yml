@@ -6,6 +6,8 @@ main:
     conference: "IISE Transactions (Design & Manufacturing)."
     pdf: "https://doi.org/10.1080/24725854.2025.2561558"
     image: "./assets/img/AINR.jpeg"
+    thumb: "/assets/img/web/thumb/AINR.jpg"
+    id: "ainr-2025"
 
   - title: "Automated Surface Patch Extraction for 3D Printing Qualification"
     authors: "<strong>Weizhi Lin</strong>, Qiang Huang"
@@ -13,6 +15,8 @@ main:
     conference: "IEEE Transactions on Automation Science and Engineering, in press."
     pdf: "https://doi.org/10.1109/TASE.2025.3535900"
     image: "./assets/img/patch.png"
+    thumb: "/assets/img/web/thumb/patch.jpg"
+    id: "patch-2025"
 
   - title: "Finite Manufacturing Primitives: A Representation Scheme for Additive Manufacturing Quality Assurance"
     authors: "<strong>Weizhi Lin</strong>, Yuanxiang Wang, Stephen Lu, Qiang Huang"
@@ -20,6 +24,8 @@ main:
     conference: "CIRP Annals - Manufacturing Technology, vol. 73, no. 1, pp. 97-100, 2024. ISSN: 0007-8506."
     pdf: "https://doi.org/10.1016/j.cirp.2024.03.009"
     image: "./assets/img/CIRP.png"
+    thumb: "/assets/img/web/thumb/CIRP.jpg"
+    id: "fmp-2024"
 
   - title: "Automated Deviation-Aware Landmark Selection for Freeform Product Accuracy Qualification in 3D Printing"
     authors: "<strong>Weizhi Lin</strong>, Qiang Huang"
@@ -27,6 +33,8 @@ main:
     conference: "IISE Transactions (Data Science, Quality & Reliability), vol. 56, no. 12, pp. 1321–1330, 2023."
     pdf: "https://doi.org/10.1080/24725854.2023.2280606"
     image: "./assets/img/lmk.png"
+    thumb: "/assets/img/web/thumb/lmk.jpg"
+    id: "landmark-2023"
 
   - title: "Multiresolution Functional Characterization and Correction of Biofouling for Improved Biosensing Efficacy"
     authors: "<strong>Weizhi Lin</strong>, Cesar Ruiz, Matan Aroosh, Hadar Ben-Yoav, Qiang Huang"
@@ -34,6 +42,8 @@ main:
     conference: "IISE Transactions (Data Science, Quality & Reliability), vol. 56, no. 6, pp. 611-623, 2023."
     pdf: "https://doi.org/10.1080/24725854.2023.2222162"
     image: "./assets/img/Biofouling.png"
+    thumb: "/assets/img/web/thumb/Biofouling.jpg"
+    id: "biofouling-2023"
 
   - title: "Shape Deviation Generator (SDG) — A Convolution Framework for Learning and Predicting 3D Printing Shape Accuracy"
     authors: "Qiang Huang, Yuanxiang Wang, Mingdong Lyu, <strong>Weizhi Lin</strong>"
@@ -41,6 +51,8 @@ main:
     conference: "IEEE Transactions on Automation Science and Engineering, vol. 17, no. 3, pp. 1486-1500, 2020."
     pdf: "https://doi.org/10.1109/TASE.2019.2959211"
     image: "./assets/img/SDG.png"
+    thumb: "/assets/img/web/thumb/SDG.jpg"
+    id: "sdg-2020"
 
   - title: "Automated Internal Defect Identification and Localization Based on a Near-field SAR Millimeter-Wave Imaging System"
     authors: "<strong>Weizhi Lin</strong>, Bui Quoc Cuong, Gyungsu Byun, Qiang Huang"
@@ -48,3 +60,5 @@ main:
     conference: "IEEE Access, in press."
     pdf: "https://doi.org/10.1109/ACCESS.2025.3531913"
     image: "./assets/img/ieee-access.png"
+    thumb: "/assets/img/web/thumb/ieee-access.jpg"
+    id: "mmwave-2025"

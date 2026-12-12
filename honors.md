@@ -1,8 +1,10 @@
 ---
 layout: default
-title: Honors
 permalink: /honors/
+title: Honors
+nav: about
+eyebrow: About
+mathjax: true
 ---
-
 
 {% include honors.md %}

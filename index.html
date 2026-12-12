@@ -1,0 +1,159 @@
+---
+layout: homepage
+nav: home
+---
+{%- assign r = site.data.research -%}
+
+<!-- A. Hero ------------------------------------------------------------- -->
+<section class="hero" aria-labelledby="hero-name">
+  <div class="container hero__grid">
+    <div>
+      <div class="hero__id">
+        <img class="hero__portrait" src="{{ '/assets/img/web/portrait-square.jpg' | relative_url }}" alt="Portrait of Weizhi Lin" width="88" height="88">
+        <p class="hero__role"><strong>{{ site.position }}</strong>Industrial &amp; Systems Engineering<br>San José State University</p>
+      </div>
+      <h1 id="hero-name">{{ site.title }}</h1>
+      <p class="hero__lead">Domain-informed <em>small-sample learning</em> for geometric and functional data</p>
+      <p class="hero__sub">Statistical learning for heterogeneous shapes, spatial fields, and sensing signals.</p>
+      {% include social.html %}
+    </div>
+
+    <figure class="hero__figure">
+      <div class="hero__art">
+        {%- assign h = '/assets/img/hero/' | relative_url -%}
+        <img class="hero__manifold" src="{{ site.hero_image | relative_url }}" alt="{{ site.hero_image_alt | escape }}" width="2000" height="1500" fetchpriority="high">
+        <img class="hero__icon hero__icon--brain" src="{{ h }}hero-brain.webp" alt="" width="358" height="444">
+        <picture>
+          <source srcset="{{ h }}hero-signals-still.webp" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--signals" src="{{ h }}hero-signals.webp" alt="" width="780" height="345">
+        </picture>
+        <picture>
+          <source srcset="{{ h }}hero-hippocampus-still.webp" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--hippocampus" src="{{ h }}hero-hippocampus.webp" alt="" width="276" height="450">
+        </picture>
+        <img class="hero__icon hero__icon--terrain-map" src="{{ h }}hero-terrain-map.webp" alt="" width="413" height="413">
+        <img class="hero__icon hero__icon--design" src="{{ h }}hero-dental-design.webp" alt="" width="452" height="238">
+        <img class="hero__icon hero__icon--scan" src="{{ h }}hero-dental-scan.webp" alt="" width="453" height="238">
+        <img class="hero__icon hero__icon--deviation" src="{{ h }}hero-dental-deviation.webp" alt="" width="452" height="237">
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- B. Research vision ------------------------------------------------- -->
+<section class="section section--soft" aria-labelledby="vision-title">
+  <div class="container vision">
+    <div>
+      <p class="eyebrow" id="vision-title">Research vision</p>
+      <p class="vision__question">How can we develop reliable and <span>individualized</span> models when observations are complex, heterogeneous, and difficult to collect?</p>
+    </div>
+    <div class="vision__body">
+      <p>I develop statistical and machine-learning methods that bring together geometric structure, domain knowledge, and statistical learning. Rather than treating shapes, spatial fields, and sensing signals as generic high-dimensional data, these methods use their structure to learn what related people or products share while preserving what makes each one different, supporting reliable inference and prediction when independent samples are few.</p>
+      <div class="callout">
+        {% include icon.html name="samples" class="callout__icon" %}
+        <div>
+          <h3>Small samples, rich data</h3>
+          <p>A participant may generate thousands of sensing measurements, and a scanned object may contain millions of points, yet the number of independent participants or objects is limited. That is the regime this research targets.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C. Research themes ------------------------------------------------- -->
+<section class="section" id="themes" aria-labelledby="themes-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Methodology</p>
+      <h2 id="themes-title">Research themes</h2>
+      <p>Three connected methodological directions for complex observations, limited samples, and heterogeneity.</p>
+    </div>
+    <div class="card-grid">
+      {%- for t in r.themes %}
+      {% include theme-card.html theme=t %}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- D. Selected research ---------------------------------------------- -->
+<section class="section section--soft" aria-labelledby="projects-title">
+  <div class="container">
+    <div class="section-head section-head--row">
+      <div>
+        <p class="eyebrow">Selected research</p>
+        <h2 id="projects-title">Representative projects</h2>
+        <p>Representative published work, each framed by its central methodological question.</p>
+      </div>
+      <a class="text-link" href="{{ '/publications/' | relative_url }}">All publications {% include icon.html name="arrow" %}</a>
+    </div>
+    <div class="project-grid">
+      {%- for p in r.projects %}
+      {% include project-card.html project=p %}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- E. Applications ---------------------------------------------------- -->
+<section class="section section--tight" aria-labelledby="apps-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Applications</p>
+      <h2 id="apps-title">Where the methods are applied</h2>
+    </div>
+    <div class="app-grid">
+      {%- for a in r.applications %}
+      <div class="app">
+        {% include icon.html name=a.icon class="app__icon" %}
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.text }}</p>
+      </div>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- F. Twin Intelligence Lab ------------------------------------------ -->
+<section class="section section--flush-top" aria-labelledby="lab-title">
+  <div class="container">
+    <div class="lab">
+      <div>
+        <p class="eyebrow">Research group</p>
+        <h2 id="lab-title">Twin Intelligence Lab</h2>
+        <p>We connect real systems, real data, and real-world impact, working on engineering and physical systems that generate noisy, incomplete, and multimodal data such as sensor signals, images, and complex geometric data.</p>
+        <p>Motivated students who enjoy hands-on experiments and data, rigorous thinking, and building solutions for complex engineering systems are welcome. We are particularly interested in experience or interest in:</p>
+        <ul>
+          <li>Signal processing and computer vision</li>
+          <li>3D shape analysis</li>
+          <li>Computational modeling</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="{{ '/lab/' | relative_url }}">Visit the lab {% include icon.html name="arrow" %}</a>
+        </div>
+        <ul class="link-list">
+          <li><a href="{{ site.lab_flyer | relative_url }}" target="_blank" rel="noopener">{% include icon.html name="doc" %}Student Research Opportunities Flyer <span class="visually-hidden">(PDF)</span></a></li>
+          <li><a href="{{ site.research_form }}" target="_blank" rel="noopener">{% include icon.html name="form" %}Research Interest Application Form</a></li>
+        </ul>
+      </div>
+      <figure class="lab__media">
+        <img src="{{ '/assets/img/web/DTlab.jpg' | relative_url }}" srcset="{{ '/assets/img/web/thumb/DTlab.jpg' | relative_url }} 640w, {{ '/assets/img/web/DTlab.jpg' | relative_url }} 1400w" sizes="(max-width: 880px) 92vw, 520px" alt="Twin Intelligence Lab overview: a physical counterpart with sensors and a virtual representation linked through sensor fusion, modeling and learning, and automated control and decision making, with domain-informed intelligence at the center." loading="lazy" decoding="async" width="1400" height="822">
+        <figcaption>Physical system ↔ virtual representation, linked by domain-informed intelligence.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- G. News ------------------------------------------------------------ -->
+<section class="section section--soft section--tight" aria-labelledby="news-title">
+  <div class="container">
+    <div class="section-head section-head--row">
+      <div>
+        <p class="eyebrow">Updates</p>
+        <h2 id="news-title">Selected news</h2>
+      </div>
+      <a class="text-link" href="{{ '/news/' | relative_url }}">All news {% include icon.html name="arrow" %}</a>
+    </div>
+    {% include news-list.html limit=3 compact=true %}
+  </div>
+</section>

@@ -1,8 +1,10 @@
 ---
 layout: default
-title: Mentoring
 permalink: /mentoring/
+title: Mentoring
+heading: Student Mentoring
+nav: teaching
+eyebrow: Teaching
 ---
-
 
 {% include mentoring.md %}

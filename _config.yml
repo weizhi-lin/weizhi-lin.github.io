@@ -9,7 +9,7 @@ email: weizhi.lin@sjsu.edu
 # Search Engine Optimization (SEO)
 # The following information is used to improve the website traffic from search engines, e.g., Google.
 keywords: weizhi lin, lin weizhi, weizhilin, weizhi lin SJSU, weizhi lin ISE, weizhi lin san jose state university
-description: "Weizhi Lin is an Assistant Professor in the Department of Industrial and Systems Engineering at San José State University. Her research focuses on domain-informed machine learning, smart manufacturing, digital twins, 3D printing, and healthcare systems."
+description: "Weizhi Lin is an Assistant Professor of Industrial and Systems Engineering at San José State University. Her research develops domain-informed small-sample learning methods for heterogeneous geometric and functional data, including 3D shapes, spatial fields, and sensing signals."
 canonical: https://weizhi-lin.github.io/
 url: "https://weizhi-lin.github.io"
 
@@ -22,32 +22,25 @@ linkedin: https://www.linkedin.com/in/weizhi-lin-a08608191
 
 lang: en
 
+# Homepage hero illustration.
+# Hero image: manifold Variant A from tools/hero_manifold/generate_manifold.py
+# (output/manifold_minimal.png, converted to WebP). Data icons will be added around it.
+# To swap the artwork, add the file (SVG, or PNG/WebP at least 1920 px wide, 16:9) to
+# assets/img/ and point hero_image at it.
+hero_image: /assets/img/illustrations/hero-sheet.webp
+hero_image_alt: "A large, curving surface drawn as a dense coordinate grid, standing for a latent representation space. Around it: a brain surface with a colour field, a hippocampus surface mesh, biosensing signals, a shaded terrain height map, and a dental model shown as its design, a point-cloud scan and a surface-deviation map."
 
-# Images (e.g., your profile picture and your website's favicon) 
-# "favicon" and "favicon_dark" are used for the light and dark modes, respectively. 
-avatar: ./assets/img/weizhilin.png
-favicon: ./assets/img/favicon.png
-favicon_dark: ./assets/img/favicon.png
 
-# Footnote
-# You may use the option to disable the footnote, "Powered by Jekyll and Minimal Light theme."
-enable_footnote: false
+# Student recruitment links (used on the homepage, lab page and footer)
+lab_flyer: /assets/files/TI-Lab_WeizhiLin_Fall2026.pdf
+research_form: https://forms.gle/BchCf2Q5z1SqpaN47
 
-# Auto Dark Mode
-# You may use the option to disable the automatic dark theme
-auto_dark_mode: false
 
-# Font
-# You can use this option to choose between Serif or Sans Serif fonts.
-font: "Sans Serif" #"Serif" # or "Sans Serif"
-
-# Google Analytics ID
-# Please remove this if you don't use Google Analytics
+# Google Analytics 4 measurement ID (loaded only in production builds)
 google_analytics: G-K1QCG9KMD8
 
-# Use this project as a remote theme for GitHub Pages
-# See the guide here: https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/adding-a-theme-to-your-github-pages-site-using-jekyll
-remote_theme: yaoyao-liu/minimal-light
+# Styling lives in assets/css/site.css; layouts in _layouts/; page content in
+# _data/*.yml and the page files. (The site no longer uses the minimal-light theme.)
 
 permalink: pretty
 
@@ -65,6 +58,7 @@ exclude:
   - LICENSE
   - minimal-light.gemspec
   - html_source_file/
+  - tools/
   - vendor
   - .bundle
 

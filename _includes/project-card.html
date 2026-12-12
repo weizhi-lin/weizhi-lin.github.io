@@ -1,0 +1,37 @@
+{%- comment -%} Selected research project. Usage: {% include project-card.html project=p %} {%- endcomment -%}
+{%- assign p = include.project -%}
+{%- assign theme = site.data.research.themes | where: "id", p.theme | first -%}
+{%- if p.status == "ongoing" %}
+<article class="project project--ongoing">
+  <div class="project__badge">
+    <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 30c8 0 10-18 18-18s9 12 15 12 8-16 14-16 8 9 13 9" fill="none" class="ic-s-accent" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/></svg>
+    <span><strong>Ongoing research</strong><br>Results not yet published</span>
+  </div>
+  <div class="project__body">
+    <div class="project__meta"><span class="chip chip--ongoing">Ongoing</span>{% if theme %}<span class="chip">{{ theme.title }}</span>{% endif %}</div>
+    <h3>{{ p.title }}</h3>
+    <p class="project__question">{{ p.question }}</p>
+    <p class="project__desc">{{ p.description }}</p>
+  </div>
+</article>
+{%- else %}
+<article class="project">
+  <div class="project__media">
+    {%- assign thumb = p.image | replace: "/assets/img/web/", "/assets/img/web/thumb/" %}
+    <img src="{{ p.image | relative_url }}"{% if p.image contains "/assets/img/web/" %} srcset="{{ thumb | relative_url }} 640w, {{ p.image | relative_url }} 1400w" sizes="(max-width: 880px) 92vw, 520px"{% endif %} alt="{{ p.alt | escape }}" loading="lazy" decoding="async">
+  </div>
+  <div class="project__body">
+    <div class="project__meta"><span class="chip chip--published">Published</span>{% if theme %}<span class="chip">{{ theme.title }}</span>{% endif %}</div>
+    <h3>{{ p.title }}</h3>
+    <p class="project__question">{{ p.question }}</p>
+    <p class="project__desc">{{ p.description }}</p>
+    {%- if p.links %}
+    <div class="project__links">
+      {%- for l in p.links %}
+      <a class="btn btn--ghost btn--sm" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }} {% include icon.html name="external" %}</a>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+  </div>
+</article>
+{%- endif %}

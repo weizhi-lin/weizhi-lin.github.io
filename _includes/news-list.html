@@ -1,0 +1,10 @@
+{%- comment -%} News list. Usage: {% include news-list.html limit=3 compact=true %} {%- endcomment -%}
+{%- assign limit = include.limit | default: 1000 -%}
+<ul class="news-list{% if include.compact %} news-list--compact{% endif %}">
+  {%- for n in site.data.news limit: limit %}
+  <li class="news-item">
+    <span class="news-item__date">{{ n.date }}</span>
+    <p class="news-item__text">{% if n.tag %}<span class="news-item__tag">{{ n.tag }}</span>{% endif %}{{ n.text }}{% if n.link %} [<a href="{{ n.link }}" target="_blank" rel="noopener">{{ n.link_label | default: "Link" }}</a>]{% endif %}</p>
+  </li>
+  {%- endfor %}
+</ul>

@@ -1,9 +1,4 @@
-<h1 id="bio"></h1>
-
-<h2>
-  Education
-</h2>
-
+## Education {#education}
 
 ### University of Southern California, Los Angeles, CA
 **Ph.D.**, Industrial and Systems Engineering (2019 - 2025)  

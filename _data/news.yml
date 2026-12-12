@@ -1,0 +1,50 @@
+# News items, newest first.
+# The homepage shows the first three; /news/ shows all of them.
+#   date:  label shown on the site
+#   tag:   optional short highlight (e.g. "New Paper Published")
+#   text:  HTML allowed
+#   link:  optional URL for a "DOI"/"Link" button (link_label sets the button text)
+
+- date: "Oct. 2026"
+  tag: "Student Scholarship Awards"
+  text: >-
+    Congratulations to my master's students <strong>Keshavi Satish Sharma</strong> and
+    <strong>Sangeeta Das</strong> on being selected as <strong>Fall 2026 Davidson Student Scholars (DSS)</strong>
+    in the College of Engineering at San José State University! Their research projects are
+    <em>“MAVIS: Multimodal Audio-Visual In-Situ Print Error Monitoring”</em> (Keshavi) and
+    <em>“Primitive-Aware Quality Learning and Process Optimization in Additive Manufacturing”</em> (Sangeeta).
+
+- date: "Oct. 2025"
+  tag: "New Paper Published"
+  text: >-
+    in <em>IISE Transactions</em>. The paper is titled <em>"AINR: Automated intrinsic non-rigid registration
+    for accuracy qualification of complex freeform products in 3D printing"</em>.
+  link: "https://doi.org/10.1080/24725854.2025.2561558"
+  link_label: "DOI: 10.1080/24725854.2025.2561558"
+
+- date: "Aug. 2025"
+  text: >-
+    Joined the Department of Industrial and Systems Engineering at San José State University as a
+    <strong>Tenure-track Assistant Professor</strong>.
+
+- date: "Jan. 2025"
+  tag: "New Paper Accepted"
+  text: >-
+    in <em>IEEE Transactions on Automation Science and Engineering (TASE)</em>. The paper is titled
+    <em>“Automated Surface Patch Extraction for 3D Printing Qualification”</em> and is now in press.
+  link: "https://doi.org/10.1109/TASE.2025.3535900"
+  link_label: "DOI: 10.1109/TASE.2025.3535900"
+
+- date: "Jan. 2025"
+  tag: "New Paper Accepted"
+  text: >-
+    in <em>IEEE Access</em>. The paper is titled <em>“Automated Internal Defect Identification and
+    Localization Based on a Near-field SAR Millimeter-Wave Imaging System”</em> and is now in press.
+  link: "https://doi.org/10.1109/ACCESS.2025.3531913"
+  link_label: "DOI: 10.1109/ACCESS.2025.3531913"
+
+- date: "Oct. 2024"
+  tag: "Best Poster Winner"
+  text: >-
+    in the QSR Student Poster Competition, 2024 Annual INFORMS Conference. The title of the poster was
+    <em>“Automated Surface Patch Extraction for 3D Printing Qualification”</em>.

@@ -1,0 +1,122 @@
+{
+  "params": {
+    "image": {
+      "width": 2400,
+      "height": 1350,
+      "supersample": 2
+    },
+    "domain": {
+      "x": [
+        -3.2,
+        3.2
+      ],
+      "y": [
+        -2.0,
+        2.0
+      ],
+      "nx": 321,
+      "ny": 201
+    },
+    "gaussians": [
+      [
+        0.36,
+        -0.55,
+        0.25,
+        0.82,
+        0.64
+      ],
+      [
+        -0.24,
+        0.95,
+        -0.35,
+        0.76,
+        0.7
+      ],
+      [
+        0.18,
+        1.6,
+        0.75,
+        0.64,
+        0.58
+      ]
+    ],
+    "undulation": {
+      "amp": 0.07,
+      "kx": 0.83,
+      "ky": 1.17,
+      "phase": 0.6,
+      "tilt": 0.035
+    },
+    "window": {
+      "a": 2.45,
+      "b": 1.5,
+      "power": 6,
+      "taper": 0.25
+    },
+    "camera": {
+      "azimuth_deg": -28.0,
+      "elevation_deg": 26.0,
+      "distance": 9.0,
+      "fill_width": 1.0,
+      "fit_alpha": 0.002,
+      "center_y": 0.62
+    },
+    "light": {
+      "direction": [
+        -0.35,
+        -0.55,
+        0.85
+      ],
+      "ambient": 0.62,
+      "diffuse": 0.38
+    },
+    "grid": {
+      "spacing": 0.4,
+      "width_px": 1.3
+    }
+  },
+  "variants": {
+    "minimal": {
+      "surface": "flat",
+      "surface_alpha": 0.4,
+      "shade": 0.35,
+      "lighten": 0.4,
+      "grid_colors": [
+        "deep_slate"
+      ],
+      "grid_alpha": 0.55,
+      "grid_width": 1.5
+    },
+    "gradient": {
+      "surface": "height",
+      "surface_alpha": 0.52,
+      "shade": 0.85,
+      "grid_colors": [
+        "deep_slate"
+      ],
+      "grid_alpha": 0.34
+    },
+    "wireframe": {
+      "surface": "flat",
+      "surface_alpha": 0.08,
+      "shade": 0.4,
+      "grid_colors": [
+        "deep_slate",
+        "dusty_rose",
+        "wine_red"
+      ],
+      "grid_alpha": 0.78
+    }
+  },
+  "palette": {
+    "mist_blue": "#90A1B2",
+    "pale_blue": "#C2CFD8",
+    "deep_slate": "#526B7C",
+    "dusty_rose": "#A65D63",
+    "soft_rose": "#D4A0A2",
+    "cream": "#E1D5C5",
+    "wine_red": "#6D1E21",
+    "dark_burgundy": "#351018"
+  },
+  "max_visible_slope_deg": 25.23
+}
