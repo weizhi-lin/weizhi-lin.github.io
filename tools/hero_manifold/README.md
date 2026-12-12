@@ -78,10 +78,10 @@ python3 tools/hero_manifold/prepare_icons.py     # writes assets/img/hero/*.webp
 It removes the white backgrounds (only white connected to the image border, so highlights inside
 a shape are kept), softens each outer boundary, crops the labels off the dental panel, and
 converts the signals GIF to a transparent animated WebP plus a still frame, which is shown to
-visitors who turn off animations. `hero-dental-design.webp` (the design model) is prepared too
-but not used at the moment.
+visitors who turn off animations.
 
 On the page, the hero is layered HTML: the manifold image plus one `<img>` per icon
 (`index.html`, `.hero__art`). Their positions, sizes and transparency are set in
 `assets/css/site.css` under `.hero__icon`, in percentages of the figure box, so they can be
-moved or resized without regenerating anything.
+moved or resized without regenerating anything. The shapes are lightened there with a CSS
+`filter` and drift gently (`hero-float`); the animation stops for visitors who turn off motion.
