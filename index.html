@@ -52,6 +52,13 @@ nav: home
     <div>
       <p class="eyebrow" id="vision-title">Research vision</p>
       <p class="vision__question">How can we develop reliable and <span>individualized</span> models when observations are complex, heterogeneous, and difficult to collect?</p>
+      <div class="callout vision__callout">
+        {% include icon.html name="samples" class="callout__icon" %}
+        <div>
+          <h3>Small samples, rich data</h3>
+          <p>One scan can hold millions of points, yet only a few people or objects may be measured. My methods are built for this setting.</p>
+        </div>
+      </div>
     </div>
     <div class="vision__body">
       <p>I develop statistical and machine-learning methods for:</p>
@@ -61,13 +68,6 @@ nav: home
       </ul>
       <p>These categories can overlap. For example, a scalar field on a brain mesh is functional data defined over a geometric or manifold domain.</p>
       <p>My methods combine these intrinsic structures with domain knowledge to identify what related observations share, how they differ, and which features are meaningful for scientific comparison, prediction, and anomaly detection.</p>
-      <div class="callout">
-        {% include icon.html name="samples" class="callout__icon" %}
-        <div>
-          <h3>Small samples, rich data</h3>
-          <p>One scan can hold millions of points, yet only a few people or objects may be measured. My methods are built for this setting.</p>
-        </div>
-      </div>
     </div>
   </div>
 </section>
