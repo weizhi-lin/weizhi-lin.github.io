@@ -64,3 +64,24 @@ All parameters are in `PARAMS` and `VARIANTS` near the top of the script.
 
 If you make the surface steeper or lower the camera, the script stops with a message
 when the slope would exceed the elevation (the surface would start to hide part of itself).
+
+## Hero icons
+
+The data illustrations around the manifold (brain surface, biosensing signals, terrain, dental
+scan and surface deviation) are Weizhi Lin's own images, kept unchanged in `icons_src/`.
+`prepare_icons.py` turns them into the files the website uses:
+
+```bash
+python3 tools/hero_manifold/prepare_icons.py     # writes assets/img/hero/*.webp (about 20 s)
+```
+
+It removes the white backgrounds (only white connected to the image border, so highlights inside
+a shape are kept), softens each outer boundary, crops the labels off the dental panel, and
+converts the signals GIF to a transparent animated WebP plus a still frame, which is shown to
+visitors who turn off animations. `hero-dental-design.webp` (the design model) is prepared too
+but not used at the moment.
+
+On the page, the hero is layered HTML: the manifold image plus one `<img>` per icon
+(`index.html`, `.hero__art`). Their positions, sizes and transparency are set in
+`assets/css/site.css` under `.hero__icon`, in percentages of the figure box, so they can be
+moved or resized without regenerating anything.

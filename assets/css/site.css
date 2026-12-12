@@ -273,10 +273,22 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .hero .btn-row { margin-bottom: 26px; }
 
 .hero__figure { margin: 0 clamp(-80px, -4vw, 0px) 0 0; position: relative; }
-.hero__art { position: relative; width: 100%; aspect-ratio: 16 / 9; }
-.hero__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* hero figure: the manifold (bottom) with data icons around it; positions in % of the box */
+.hero__art { position: relative; width: 100%; aspect-ratio: 4 / 3; }
+.hero__manifold { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.hero__icon { position: absolute; height: auto; opacity: .9; pointer-events: none; }
+.hero__icon--brain     { left: 2%;   top: 4%;  width: 23%; }
+.hero__icon--signals   { left: 31%;  top: 3%;  width: 40%; }
+.hero__icon--terrain   { right: -4%; top: 27%; width: 33%; }
+.hero__icon--scan      { left: -3%;  top: 57%; width: 31%; }
+.hero__icon--deviation { right: -1%; top: 64%; width: 29%; }
+@media (max-width: 1080px) {   /* keep every icon inside the box when the hero is one column */
+  .hero__icon--terrain { right: 0; }
+  .hero__icon--scan { left: 0; width: 29%; }
+  .hero__icon--deviation { right: 0; width: 28%; }
+}
 @media (min-width: 1081px) {   /* the manifold fades out at its edges, so it can extend past its column */
-  .hero__art img { transform: scale(1.32); transform-origin: 46% 62%; }
+  .hero__manifold { transform: scale(1.3); transform-origin: 50% 70%; }
 }
 .figure-note { margin: 10px 0 0; font-size: .74rem; color: var(--muted); }
 
