@@ -3,6 +3,8 @@
 Inputs in icons_src/ (the original files, unchanged):
   brain.webp    brain surface with a colour field      (white background)
   terrain.webp  terrain geometry                        (not used on the site at present)
+  hippocampus.gif   hippocampus surface mesh, rotating (white background)
+  terrain_map.webp  shaded terrain height map            (white background)
   dental.webp   dental model: design / scan / deviation (transparent, with labels)
   signals.gif   biosensing signals, animated            (white background)
 
@@ -99,6 +101,27 @@ def main():
 
     brain = np.asarray(Image.open(os.path.join(SRC, "brain.webp")).convert("RGB"))
     save(trim(cut_out(brain)), "hero-brain.webp")
+
+    # hippocampus: a few rotating views -> animated WebP on one shared crop, plus a still frame
+    gif = Image.open(os.path.join(SRC, "hippocampus.gif"))
+    cut = []
+    for k in range(gif.n_frames):
+        gif.seek(k)
+        cut.append(cut_out(np.asarray(gif.convert("RGB"))))
+    a = np.max([c[..., 3] for c in cut], axis=0)
+    ys, xs = np.where(a > 3)
+    box = (slice(max(0, ys.min() - 8), ys.max() + 9), slice(max(0, xs.min() - 8), xs.max() + 9))
+    frames = [Image.fromarray(c[box], "RGBA") for c in cut]
+    path = os.path.join(OUT, "hero-hippocampus.webp")
+    frames[0].save(path, "WEBP", save_all=True, append_images=frames[1:],
+                   duration=gif.info.get("duration", 500), loop=0, quality=88, alpha_quality=90, method=4)
+    print(f"{'hero-hippocampus.webp':28s} {frames[0].width}x{frames[0].height}  {len(frames)} frames  "
+          f"{os.path.getsize(path) / 1024:.0f} KB")
+    save(np.asarray(frames[0]), "hero-hippocampus-still.webp")
+
+    # terrain height map: a square tile; soften all four sides so it has no hard frame
+    tmap = np.asarray(Image.open(os.path.join(SRC, "terrain_map.webp")).convert("RGB"))
+    save(edge_fade(trim(cut_out(tmap), pad=0), left=.16, right=.16, top=.16, bottom=.16), "hero-terrain-map.webp")
 
     dental = np.asarray(Image.open(os.path.join(SRC, "dental.webp")).convert("RGBA"))
     body = dental[150:560]                                  # drop the labels above the models
