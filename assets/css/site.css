@@ -270,7 +270,6 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 }
 .hero__lead em { font-style: normal; background: linear-gradient(transparent 68%, var(--highlight) 68%); }
 .hero__sub { font-style: italic; color: var(--muted); font-size: 1.03rem; margin: 0 0 28px; max-width: 46ch; }
-.hero .btn-row { margin-bottom: 26px; }
 
 .hero__figure { margin: 0 clamp(-80px, -4vw, 0px) 0 0; position: relative; }
 /* hero figure: the manifold (bottom) with data icons around it; positions in % of the box */
@@ -284,7 +283,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .hero__icon--signals { filter: none; opacity: .9; }
 .hero__icon--brain     { left: 1%;   top: 5%;  width: 23%; animation-delay: -1s; }
 .hero__icon--signals   { left: 30%;  top: 3%;  width: 40%; animation: none; }   /* animated itself */
-.hero__icon--hippocampus { right: 3%; top: 2%;  width: 13%; animation-delay: -3s; }
+.hero__icon--hippocampus { left: 22%; top: 27%; width: 12%; animation-delay: -3s; }
 .hero__icon--terrain-map { right: -2%; top: 30%; width: 22%; animation-delay: -5s; animation-duration: 8s; }
 /* dental model: design -> scan -> deviation, overlapping in a short cascade */
 .hero__icon--design    { left: 27%;  top: 57%; width: 26%; animation-delay: -2s; }
