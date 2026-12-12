@@ -284,7 +284,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 /* positions follow the layout sketch: signals top left, terrain map below them, hippocampus top
    centre-right, brain right, dental model (design -> scan -> deviation) overlapping along the bottom */
 .hero__icon--signals     { left: 3%;  top: 4%;  width: 45%; animation: none; }   /* animated itself */
-.hero__icon--terrain-map { left: 1%;  top: 40%; width: 28%; animation-delay: -5s; animation-duration: 8s; }
+.hero__icon--terrain-map { left: 3%;  top: 42%; width: 24%; opacity: .55; animation-delay: -5s; animation-duration: 8s; }
 .hero__icon--hippocampus { left: 58%; top: 2%;  width: 13.5%; animation-delay: -3s; }
 .hero__icon--brain       { left: 74%; top: 26%; width: 23%; animation-delay: -1s; }
 .hero__icon--design      { left: 29%; top: 64%; width: 28%; animation-delay: -2s; }
