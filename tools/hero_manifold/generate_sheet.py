@@ -31,7 +31,7 @@ SHEET.update({
 })
 
 STYLE = {"surface": "flat", "surface_alpha": 0.0, "shade": 0.0,
-         "grid_colors": ["deep_slate"], "grid_alpha": 0.50}
+         "grid_colors": ["deep_slate"], "grid_alpha": 0.64}
 
 
 def main():
