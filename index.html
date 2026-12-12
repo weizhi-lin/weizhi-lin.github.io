@@ -22,7 +22,10 @@ nav: home
       <div class="hero__art">
         {%- assign h = '/assets/img/hero/' | relative_url -%}
         <img class="hero__manifold" src="{{ site.hero_image | relative_url }}" alt="{{ site.hero_image_alt | escape }}" width="2000" height="1500" fetchpriority="high">
-        <img class="hero__icon hero__icon--brain" src="{{ h }}hero-brain.webp" alt="" width="358" height="444">
+        <picture>
+          <source srcset="{{ h }}hero-brain-still.webp" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--brain" src="{{ h }}hero-brain.webp" alt="" width="287" height="355">
+        </picture>
         <picture>
           <source srcset="{{ h }}hero-signals-still.webp" media="(prefers-reduced-motion: reduce)">
           <img class="hero__icon hero__icon--signals" src="{{ h }}hero-signals.webp" alt="" width="780" height="345">
@@ -31,7 +34,10 @@ nav: home
           <source srcset="{{ h }}hero-hippocampus-still.webp" media="(prefers-reduced-motion: reduce)">
           <img class="hero__icon hero__icon--hippocampus" src="{{ h }}hero-hippocampus.webp" alt="" width="276" height="450">
         </picture>
-        <img class="hero__icon hero__icon--terrain-map" src="{{ h }}hero-terrain-map.webp" alt="" width="413" height="413">
+        <picture>
+          <source srcset="{{ h }}hero-terrain-map-still.webp" media="(prefers-reduced-motion: reduce)">
+          <img class="hero__icon hero__icon--terrain-map" src="{{ h }}hero-terrain-map.webp" alt="" width="330" height="330">
+        </picture>
         <img class="hero__icon hero__icon--design" src="{{ h }}hero-dental-design.webp" alt="" width="452" height="238">
         <img class="hero__icon hero__icon--scan" src="{{ h }}hero-dental-scan.webp" alt="" width="453" height="238">
         <img class="hero__icon hero__icon--deviation" src="{{ h }}hero-dental-deviation.webp" alt="" width="452" height="237">
@@ -46,16 +52,22 @@ nav: home
     <div>
       <p class="eyebrow" id="vision-title">Research vision</p>
       <p class="vision__question">How can we develop reliable and <span>individualized</span> models when observations are complex, heterogeneous, and difficult to collect?</p>
-    </div>
-    <div class="vision__body">
-      <p>I develop statistical and machine-learning methods that bring together geometric structure, domain knowledge, and statistical learning. Rather than treating shapes, spatial fields, and sensing signals as generic high-dimensional data, these methods use their structure to learn what related people or products share while preserving what makes each one different, supporting reliable inference and prediction when independent samples are few.</p>
-      <div class="callout">
+      <div class="callout vision__callout">
         {% include icon.html name="samples" class="callout__icon" %}
         <div>
           <h3>Small samples, rich data</h3>
-          <p>A participant may generate thousands of sensing measurements, and a scanned object may contain millions of points, yet the number of independent participants or objects is limited. That is the regime this research targets.</p>
+          <p>One scan can hold millions of points, yet only a few people or objects may be measured. My methods are built for this setting.</p>
         </div>
       </div>
+    </div>
+    <div class="vision__body">
+      <p>I develop statistical and machine-learning methods for:</p>
+      <ul class="vision__defs">
+        <li><strong>Geometric data:</strong> 3D shapes, surface meshes, and point clouds. In particular, <strong>manifold data</strong>—observations that lie on or take values in curved, low-dimensional spaces.</li>
+        <li><strong>Functional data:</strong> complete curves, surfaces, or fields that vary over time or space. Examples include sensing signals, temperature fields over terrain, and measurements defined on anatomical surfaces.</li>
+      </ul>
+      <p>These categories can overlap. For example, a scalar field on a brain mesh is functional data defined over a geometric or manifold domain.</p>
+      <p>My methods combine these intrinsic structures with domain knowledge to identify what related observations share, how they differ, and which features are meaningful for scientific comparison, prediction, and anomaly detection.</p>
     </div>
   </div>
 </section>

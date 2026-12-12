@@ -278,23 +278,17 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 .hero__icon {
   position: absolute; height: auto; pointer-events: none;
   opacity: .68; filter: brightness(1.1) contrast(.85) saturate(.85);   /* lighter, softer, see-through */
-  animation: hero-float 7s ease-in-out infinite;
 }
 .hero__icon--signals { filter: none; opacity: .78; }
 /* positions follow the layout sketch: signals top left, terrain map below them, hippocampus top
    centre-right, brain right, dental model (design -> scan -> deviation) overlapping along the bottom */
-.hero__icon--signals     { left: 3%;  top: 4%;  width: 45%; animation: none; }   /* animated itself */
-.hero__icon--terrain-map { left: 3%;  top: 42%; width: 24%; opacity: .55; animation-delay: -5s; animation-duration: 8s; }
-.hero__icon--hippocampus { left: 58%; top: 2%;  width: 13.5%; animation-delay: -3s; }
-.hero__icon--brain       { left: 74%; top: 26%; width: 23%; animation-delay: -1s; }
-.hero__icon--design      { left: 27%; top: 68%; width: 31%; animation-delay: -2s; }
-.hero__icon--scan        { left: 41%; top: 69%; width: 31%; animation-delay: -4s; }
-.hero__icon--deviation   { left: 55%; top: 68%; width: 31%; animation-delay: -6s; }
-@keyframes hero-float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-7px); }
-}
-@media (prefers-reduced-motion: reduce) { .hero__icon { animation: none; } }
+.hero__icon--signals     { left: 3%;  top: 4%;  width: 45%; }
+.hero__icon--terrain-map { left: 3%;  top: 42%; width: 24%; opacity: .55; }
+.hero__icon--hippocampus { left: 58%; top: 2%;  width: 13.5%; }
+.hero__icon--brain       { left: 74%; top: 26%; width: 23%; }
+.hero__icon--design      { left: 27%; top: 68%; width: 31%; }
+.hero__icon--scan        { left: 41%; top: 69%; width: 31%; }
+.hero__icon--deviation   { left: 55%; top: 68%; width: 31%; }
 
 @media (min-width: 1081px) {   /* the manifold fades out at its edges, so it can extend past its column */
   .hero__manifold { transform: scale(1.18); transform-origin: 50% 50%; }
@@ -303,7 +297,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 
 /* 6b. Vision --------------------------------------------------------------- */
 .vision { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
-.research-intro p { font-size: 1.08rem; line-height: 1.7; max-width: 78ch; margin: 0; color: var(--text); }
+.vision__defs { margin: 0 0 1em; padding-left: 1.1em; }
+.vision__defs li { margin-bottom: .45em; }
 .vision__question {
   font: 400 clamp(1.6rem, 2.9vw, 2.35rem)/1.22 var(--font-display); color: var(--heading); margin: 0; letter-spacing: -.01em;
 }
@@ -314,6 +309,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
   margin-top: 26px; padding: 20px 22px; border-radius: var(--radius);
   background: #fff; border: 1px solid var(--line);
 }
+.vision__callout { margin-top: clamp(24px, 4vw, 44px); max-width: 520px; }
 .callout__icon { width: 44px; height: 44px; }
 .callout h3 { font-size: .98rem; margin: 2px 0 6px; }
 .callout p { font-size: .92rem; color: var(--muted); margin: 0; }
