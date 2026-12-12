@@ -5,7 +5,6 @@ title: Publications and Presentations
 heading: Publications
 nav: publications
 eyebrow: Research output
-lead: Journal articles, conference proceedings, and presentations on geometric and functional data learning, product qualification, and process monitoring.
 ---
 
 <div class="btn-row btn-row--spaced">
