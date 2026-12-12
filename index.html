@@ -54,12 +54,17 @@ nav: home
       <p class="vision__question">How can we develop reliable and <span>individualized</span> models when observations are complex, heterogeneous, and difficult to collect?</p>
     </div>
     <div class="vision__body">
-      <p>I develop statistical and machine-learning methods that bring together geometric structure, domain knowledge, and statistical learning. Rather than treating shapes, spatial fields, and sensing signals as generic high-dimensional data, these methods use their structure to learn what related people or products share while preserving what makes each one different, supporting reliable inference and prediction when independent samples are few.</p>
+      <p>I develop statistical and machine-learning methods for two kinds of data:</p>
+      <ul class="vision__defs">
+        <li><strong>Geometric data</strong>: 3D shapes, meshes, and point clouds, such as a scanned tooth or a brain surface.</li>
+        <li><strong>Functional data</strong>: each observation is a whole curve, surface, or field over time or space, not just a few numbers. Examples are a sensing signal over time or a temperature field over terrain.</li>
+      </ul>
+      <p>My methods use this structure, together with domain knowledge, to learn what related people or products share and what makes each one different.</p>
       <div class="callout">
         {% include icon.html name="samples" class="callout__icon" %}
         <div>
           <h3>Small samples, rich data</h3>
-          <p>A participant may generate thousands of sensing measurements, and a scanned object may contain millions of points, yet the number of independent participants or objects is limited. That is the regime this research targets.</p>
+          <p>One scan can hold millions of points, yet only a few people or objects may be measured. My methods are built for this setting.</p>
         </div>
       </div>
     </div>

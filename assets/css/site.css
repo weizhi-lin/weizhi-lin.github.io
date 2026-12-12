@@ -297,7 +297,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
 
 /* 6b. Vision --------------------------------------------------------------- */
 .vision { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
-.research-intro p { font-size: 1.08rem; line-height: 1.7; max-width: 78ch; margin: 0; color: var(--text); }
+.vision__defs { margin: 0 0 1em; padding-left: 1.1em; }
+.vision__defs li { margin-bottom: .45em; }
 .vision__question {
   font: 400 clamp(1.6rem, 2.9vw, 2.35rem)/1.22 var(--font-display); color: var(--heading); margin: 0; letter-spacing: -.01em;
 }
