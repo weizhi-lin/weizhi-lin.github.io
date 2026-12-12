@@ -104,4 +104,5 @@ On the page, the hero is layered HTML: the manifold image plus one `<img>` per i
 (`index.html`, `.hero__art`). Their positions, sizes and transparency are set in
 `assets/css/site.css` under `.hero__icon`, in percentages of the figure box, so they can be
 moved or resized without regenerating anything. The shapes are lightened there with a CSS
-`filter` and drift gently (`hero-float`); the animation stops for visitors who turn off motion.
+`filter`. The icons stay at fixed positions; only the GIF-based ones animate their content, and
+visitors who turn off motion get the still frames instead.

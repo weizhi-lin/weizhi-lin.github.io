@@ -1,9 +1,9 @@
 # Main navigation. `key` is matched against a page's `nav:` front matter
 # (falls back to the URL) to highlight the current section.
 main:
-  - title: "Home"
-    url: /
-    key: home
+  - title: "About"
+    url: /about/
+    key: about
   - title: "Research"
     url: /research/
     key: research
@@ -16,6 +16,6 @@ main:
   - title: "Teaching"
     url: /teaching/
     key: teaching
-  - title: "About"
-    url: /about/
-    key: about
+  - title: "Join Us"
+    url: /join/
+    key: join

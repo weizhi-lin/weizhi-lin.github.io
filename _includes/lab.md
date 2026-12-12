@@ -1,6 +1,6 @@
 ### Motivation
 <figure>
-  <img src="{{ '/assets/img/web/Motivation.jpg' | relative_url }}" alt="Motivation: how can we model, monitor, and optimize modern complex engineering systems without relying on trial and error? Complex engineering systems in healthcare, manufacturing, network and data-center operations, and terrain and environmental systems." loading="lazy" decoding="async">
+  <img src="{{ '/assets/img/web/Motivation.jpg' | relative_url }}" width="1400" height="798" alt="Motivation: how can we model, monitor, and optimize modern complex engineering systems without relying on trial and error? Complex engineering systems in healthcare, manufacturing, network and data-center operations, and terrain and environmental systems." loading="lazy" decoding="async">
 </figure>
 
 <blockquote>
@@ -13,7 +13,7 @@
 ### Twin Intelligence Lab Overview
 
 <figure>
-  <img src="{{ '/assets/img/web/DTlab.jpg' | relative_url }}" alt="Twin Intelligence Lab overview: a physical counterpart with sensors and a virtual representation linked through sensor fusion, modeling and learning, and automated control and decision making, with domain-informed intelligence at the center." loading="lazy" decoding="async">
+  <img src="{{ '/assets/img/web/DTlab.jpg' | relative_url }}" width="1400" height="822" alt="Twin Intelligence Lab overview: a physical counterpart with sensors and a virtual representation linked through sensor fusion, modeling and learning, and automated control and decision making, with domain-informed intelligence at the center." loading="lazy" decoding="async">
 </figure>
 
 - Our goal is to connect real systems, real data, and real-world impact. 
